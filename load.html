@@ -1,0 +1,15 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Load data · temporary</title>
+<style>body{font:16px system-ui;max-width:32rem;margin:3rem auto;padding:0 1rem}button,input{font:inherit;padding:.6rem 1rem;margin:.4rem 0}</style></head><body>
+<h1>Load data</h1><p>Temporary setup page. The database's own rules decide who can write.</p>
+<button id="in">Sign in with Google</button><br><input type="file" id="f" aria-label="Data file"><br><button id="go">Load the file</button> <button id="out">Sign out</button><p id="m" role="status">Loading…</p>
+<script type="module">
+const V='https://www.gstatic.com/firebasejs/12.4.0/';
+const {initializeApp}=await import(V+'firebase-app.js'),A=await import(V+'firebase-auth.js'),D=await import(V+'firebase-firestore-lite.js');
+const app=initializeApp({apiKey:'AIzaSyBCOaAMs8ta2NGFal5DNDop5ivC08gM1P8',authDomain:'technically-enabled.firebaseapp.com',projectId:'technically-enabled',appId:'1:823922325849:web:683418a4a9c13da8eab448'},'load');
+const au=A.getAuth(app),db=D.getFirestore(app),$=i=>document.getElementById(i),say=t=>$('m').textContent=t;
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+A.onAuthStateChanged(au,u=>say(u?'Signed in as '+u.email:'Signed out'));
+$('in').onclick=()=>{const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});A.signInWithPopup(au,p).catch(e=>say('Error '+e.code))};
+$('out').onclick=()=>A.signOut(au);
+$('go').onclick=async()=>{try{const t=(await $('f').files[0].text()).trim();JSON.parse(t);const r=D.doc(db,'tmp_exec','funding');await D.setDoc(r,{json:t});const b=(await D.getDoc(r)).data().json;say('Saved '+b.length+' characters, sha '+await sha(b))}catch(e){say('Error '+(e.code||e.message))}};
+</script></body></html>
