@@ -1,10 +1,8 @@
-# The Missing Piece · paused page
+# The Missing Piece · the branch the site is served from
 
-This branch holds only a "paused" page for tmp.thebiggercanvas.com. It keeps the address claimed by this repo while The Missing Piece is down, so nobody else can put a page on it.
+GitHub Pages serves tmp.thebiggercanvas.com from this branch (Settings → Pages). It held a "paused" page from Dec 18 to Dec 23, 2026. On Dec 23, 2026 the site came back online, so `index.html` here is now a copy of the app on `main` (v0.4.0).
 
-The app itself is untouched on `main` (last commit 888988f).
+- **Edit on `main`, then copy `index.html` here.** Or switch Settings → Pages to `main` / root, and this branch can go back to being the paused page only.
+- **Pause the site again:** bring back the paused page from commit 0c330d2 (`git checkout 0c330d2 -- index.html`), commit and push.
 
-- **Paused (now):** Settings → Pages → Deploy from a branch → `paused` / root.
-- **Bring The Missing Piece back:** Settings → Pages → Deploy from a branch → `main` / root → Save.
-
-Set up Dec 18, 2026. Logged in technically-enabled/kaggle-hackathon › docs/hosting-log.md.
+This repo is public. Real people's information and the Executive view's data never go in it.

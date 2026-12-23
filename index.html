@@ -1,27 +1,1472 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The Missing Piece · paused</title>
+<title>The Missing Piece</title>
+<meta name="claude:search" content="An interactive mentoring app prototype for a youth program, with sample data. People sign in as a mentee, mentor, family, workshop partner or staff member to message, request help, browse monthly resources, take attendance and read program totals. An executive view tracks funding openings in a list or calendar, lists funders with how to apply and past winners, and keeps an action log that saves as a PDF. A developer panel previews any date and controls roles, data, features, look and checks. Also called a mentoring platform mockup or youth program portal.">
 <meta name="robots" content="noindex, nofollow">
+<meta name="build" content="TMP-R4 · v0.4.0">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101216);--ink:light-dark(#15171c,#eceef2);--muted:light-dark(#5b616d,#a4aab5);--line:light-dark(#e2e4df,#2c3139)}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:17px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:grid;place-items:center;padding:24px}
-main{max-width:460px;text-align:center}
-h1{font-size:1.8rem;line-height:1.15;margin:0 0 10px}
-p{margin:.5em 0;color:var(--muted)}
-.box{border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:20px;text-align:left}
-.box b{color:var(--ink)}
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0f1114);--card:light-dark(#ffffff,#171a1f);--soft:light-dark(#f3f4f1,#1d2127);
+ --line:light-dark(#e2e4df,#2c3139);--ink:light-dark(#14161a,#eceef2);--muted:light-dark(#5b616d,#a4aab5);
+ --ok:light-dark(#15803d,#4ade80);--warn:light-dark(#a35207,#fbbf24);--bad:light-dark(#b91c1c,#f87171);
+ --acc:#14532d;--acc2:#d4a017;--acct:light-dark(var(--acc),color-mix(in srgb,var(--acc) 45%,#fff));
+ --accsoft:color-mix(in srgb,var(--acc) 11%,var(--bg));--dev:#15171c;--r:16px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.rm *,.rm *::before,.rm *::after{animation:none!important;transition:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+body.hc{--line:light-dark(#6b7280,#9aa1ad);--muted:var(--ink)}
+h1,h2,h3{line-height:1.1;margin:0}
+h1{font-size:clamp(1.9rem,4.4vw,2.9rem);letter-spacing:-.01em}
+h2{font-size:1.3rem}h3{font-size:1.05rem}
+p{margin:.4em 0}
+a{color:var(--acct)}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:max(16px,1rem);min-height:44px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);width:100%}
+textarea{min-height:96px;resize:vertical}
+label{display:block;font-weight:600;font-size:.9rem;margin:12px 0 6px}
+:focus-visible{outline:3px solid var(--acct);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.sm{min-height:36px;padding:0 12px;font-size:.9rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn svg,.ico{width:20px;height:20px;flex:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.tag{display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.tag.ok{color:var(--ok)}.tag.warn{color:var(--warn)}.tag.bad{color:var(--bad)}
+.tag.ex{background:transparent;border:1px dashed var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sec{margin-top:26px}
+.sec>h2{margin-bottom:12px}
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:22px;text-align:center;color:var(--muted)}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:.95rem}
+.list>*+*{border-top:1px solid var(--line)}
+.li{display:flex;gap:12px;align-items:center;padding:12px 4px;cursor:pointer;background:none;border:0;width:100%;text-align:left;min-height:56px}
+.li:hover{background:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:.88rem}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{min-height:40px;padding:0 12px;border:0;background:var(--card);cursor:pointer;font-weight:600}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--acc);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;text-align:left;cursor:pointer;width:100%}
+.tile b{display:block;font-size:2rem;line-height:1.1;margin:4px 0}
+.tile span{font-size:.85rem;color:var(--muted);font-weight:600}
+.bar{height:12px;border-radius:6px;background:var(--soft);overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.hbar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin:8px 0;font-size:.9rem}
+.hbar .bar{height:18px}.hbar .bar i{background:#2563eb}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.switch{position:relative;width:48px;height:28px;flex:none;appearance:none;-webkit-appearance:none;border-radius:999px;background:var(--line);border:0;min-height:0;padding:0;cursor:pointer;transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+.switch:checked{background:var(--acc)}.switch:checked::after{left:23px}
+.note{font-size:.8rem;color:var(--muted)}
+#app{container:app/inline-size;min-height:100%;background:var(--bg)}
+body.framed{background:var(--soft)}
+body.framed #app{width:390px;height:calc(100% - 32px);min-height:0;margin:16px auto;overflow:auto;border:10px solid #15171c;border-radius:36px;transform:translateZ(0)}
+.head{position:sticky;top:0;z-index:20}
+.pv{background:var(--dev);color:#fff;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 16px;font-size:.88rem}
+.pv b{font-weight:700}.pv .btn{min-height:34px;background:#fff;color:#15171c;border:0}
+.pv .pill{background:var(--acc);color:#fff;border-radius:999px;padding:2px 10px;font-weight:700}
+.top{display:flex;align-items:center;gap:12px;padding:10px clamp(12px,3vw,24px);background:var(--bg);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.05rem;letter-spacing:-.01em;white-space:nowrap}
+.brand svg{width:30px;height:30px}
+.who{display:flex;align-items:center;gap:10px}
+.who .av{width:34px;height:34px;font-size:.8rem}
+.who small{display:block;color:var(--muted);font-size:.78rem;line-height:1.2}
+.who b{display:block;font-size:.9rem;line-height:1.2}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);max-width:1240px;margin:0 auto}
+.side{padding:18px 12px;position:sticky;top:96px;align-self:start}
+.side button{display:flex;gap:12px;align-items:center;width:100%;min-height:46px;padding:0 14px;border:0;border-radius:12px;background:none;font-weight:600;cursor:pointer;text-align:left;color:var(--ink)}
+.side button:hover{background:var(--soft)}
+.side button.on{background:var(--accsoft);color:var(--acct)}
+.side .note{padding:14px}
+main{padding:22px clamp(16px,3vw,32px) 110px}
+.tabs{display:none;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;font-size:.72rem;font-weight:600;min-height:52px;cursor:pointer;color:var(--muted);border-radius:10px}
+.tabs button.on{color:var(--acct)}
+.badge{background:var(--bad);color:#fff;border-radius:999px;font-size:.72rem;padding:0 7px;font-weight:700;line-height:1.5}
+.hero{container:hero/inline-size;background:var(--acc);color:#fff;border-radius:22px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);overflow:hidden;min-height:280px}
+.hero .txt{padding:clamp(20px,3vw,34px);display:flex;flex-direction:column;gap:10px;justify-content:center}
+.hero .mo{font-weight:700;opacity:.85;font-size:.95rem}
+.hero h1{color:#fff;overflow-wrap:break-word;hyphens:manual;font-size:clamp(1.6rem,6.2cqi,2.9rem)}
+.hero p{font-size:1.05rem;max-width:34em;opacity:.95}
+.hero .btn{background:#fff;color:#14161a;border:0;align-self:flex-start;margin-top:6px}
+.hero .art{position:relative;min-height:220px;overflow:hidden}
+.hero .art svg{position:absolute;inset:0;width:100%;height:100%}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.res{display:flex;flex-direction:column;gap:8px;text-align:left;cursor:pointer;width:100%;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;color:var(--ink)}
+.res:hover{border-color:var(--muted)}
+.res .k{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.res h3{font-size:1rem}
+.kind{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--accsoft);color:var(--acct)}
+.thread{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;min-height:60vh}
+.msgs{display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--soft);border-radius:var(--r);min-height:260px;max-height:58vh;overflow:auto}
+.m{max-width:80%;padding:10px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);align-self:flex-start}
+.m.me{align-self:flex-end;background:var(--acc);color:#fff;border-color:var(--acc)}
+.m small{display:block;font-size:.75rem;opacity:.75;margin-top:4px}
+.m .att{margin-top:8px;background:var(--card);color:var(--ink);border-radius:12px;padding:10px;border:1px solid var(--line)}
+.sys{align-self:center;font-size:.82rem;color:var(--muted);text-align:center;max-width:90%}
+.aud{display:flex;gap:8px;align-items:center;font-size:.82rem;color:var(--muted);padding:6px 10px;border-radius:10px;background:var(--soft)}
+.alert{border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;font-size:.92rem;border:1px solid var(--line);background:var(--soft)}
+.alert.warn{border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.alert.bad{border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.roster .li{cursor:default}
+.savebar{position:sticky;bottom:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 8px 30px rgb(0 0 0/.12);z-index:5}
+.t3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.signin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100%}
+.signin .left{background:var(--acc);color:#fff;padding:clamp(24px,4vw,56px);display:flex;flex-direction:column;gap:18px}
+.signin .left .art{flex:1;min-height:220px;position:relative;overflow:hidden}
+.signin .left .art svg{position:absolute;inset:0;width:100%;height:100%}
+.signin .right{padding:clamp(20px,4vw,56px);display:flex;flex-direction:column;gap:14px;max-width:620px}
+.acct{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer;min-height:64px;color:var(--ink)}
+.acct:hover{border-color:var(--muted)}
+.acct.dev{border-style:dashed}
+.scrim{position:fixed;inset:0;background:rgb(0 0 0/.5);display:grid;place-items:center;z-index:60;padding:16px}
+.modal{background:var(--card);color:var(--ink);border-radius:22px;width:100%;max-width:580px;max-height:88%;overflow:auto;padding:22px;border:1px solid var(--line)}
+.modal .mh{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.modal .mh h2{flex:1}
+.modal .mf{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.doc{background:var(--soft);border-radius:14px;padding:16px;white-space:pre-wrap;font-size:.95rem}
+.toasts{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:70;display:flex;flex-direction:column;gap:8px;width:min(92vw,460px)}
+.toast{background:#15171c;color:#fff;border-radius:14px;padding:12px 16px;font-size:.92rem;box-shadow:0 8px 30px rgb(0 0 0/.25)}
+.devbtn{position:fixed;right:16px;bottom:16px;z-index:45;background:var(--dev);color:#fff;border:0;border-radius:999px;min-height:48px;padding:0 18px;font-weight:700;display:flex;gap:8px;align-items:center;cursor:pointer;box-shadow:0 6px 24px rgb(0 0 0/.3)}
+.dpanel{position:fixed;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--card);border-left:1px solid var(--line);z-index:55;display:flex;flex-direction:column;transform:translateX(105%);transition:transform .2s;box-shadow:-10px 0 40px rgb(0 0 0/.2)}
+.dpanel.open{transform:none}
+.dpanel .dh{background:var(--dev);color:#fff;padding:14px 16px;display:flex;gap:10px;align-items:center}
+.dpanel .dh .btn{background:transparent;color:#fff;border-color:#ffffff40}
+.dtabs{display:flex;gap:4px;overflow-x:auto;padding:8px;border-bottom:1px solid var(--line);scroll-snap-type:x mandatory}
+.dtabs button{flex:none;min-height:38px;padding:0 9px;font-size:.9rem;border-radius:10px;border:0;background:none;font-weight:600;cursor:pointer;color:var(--muted);scroll-snap-align:start}
+.dtabs button.on{background:var(--soft);color:var(--ink)}
+.dbody{overflow:auto;padding:16px;flex:1}
+.dbody h3{margin:18px 0 8px}
+.kv{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 10px;font-size:.9rem}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600}
+.trow{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.trow .t{flex:1}.trow .t b{display:block;font-size:.95rem}.trow .t span{font-size:.8rem;color:var(--muted)}
+.months{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.months button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:.78rem;font-weight:600;padding:4px;line-height:1.2;color:var(--ink)}
+.months button.on{outline:3px solid var(--acct)}
+.months button i{display:block;height:6px;border-radius:3px;margin-bottom:4px}
+.bigdate{font-size:1.6rem;font-weight:800;line-height:1.1}
+input[type=range]{padding:0;min-height:44px;border:0;background:none;accent-color:var(--acc)}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--bad);font-weight:700}.unt{color:var(--warn);font-weight:700}
+.log{font-size:.8rem;max-height:220px;overflow:auto;background:var(--soft);border-radius:10px;padding:8px 10px}
+.log div{padding:3px 0;border-bottom:1px solid var(--line)}
+@container app (max-width:760px){
+ .shell{grid-template-columns:minmax(0,1fr)}
+ .side{display:none}
+ .tabs{display:flex}
+ .hero{grid-template-columns:minmax(0,1fr);min-height:0}
+ .hero .art{order:-1;min-height:150px}
+ .thread{grid-template-columns:minmax(0,1fr)}
+ .thread.open .tl{display:none}
+ .thread:not(.open) .tv{display:none}
+ .g2,.g3{grid-template-columns:minmax(0,1fr)}
+ .t3{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .savebar{bottom:76px}
+ .savebar .sp{flex:1 1 100%}
+ .roster .li{flex-wrap:wrap;gap:8px 12px}
+ .roster .seg{flex:1 1 100%;display:flex}
+ .roster .seg button{flex:1;padding:0 6px}
+ .signin{grid-template-columns:minmax(0,1fr)}
+ .signin .left .art{min-height:160px}
+ .who .nm{display:none}
+ .brand .wm{display:none}
+ .msgs{max-height:none}
+ .scrim{place-items:end center;padding:0}
+ .modal{border-radius:22px 22px 0 0;max-height:92%}
+ main{padding-bottom:120px}
+ .devbtn{bottom:84px}
+}
+@media (min-width:1100px){body.devopen:not(.framed) #app{margin-right:440px}}
+@media (max-width:760px){.devbtn{bottom:84px;right:12px}}
+/* Round 2: icons, month color touches, dropdown multi-select */
+.ib{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--accsoft);color:var(--acct)}
+.ib.sm{width:30px;height:30px;border-radius:9px}.ib.sm svg{width:17px;height:17px}
+.ib.c0{background:color-mix(in srgb,#2563eb 13%,var(--card));color:light-dark(#1d4ed8,#93c5fd)}
+.ib.c1{background:color-mix(in srgb,#7c3aed 13%,var(--card));color:light-dark(#6d28d9,#c4b5fd)}
+.ib.c2{background:color-mix(in srgb,#0d9488 14%,var(--card));color:light-dark(#0f766e,#5eead4)}
+.ib.c3{background:color-mix(in srgb,#d97706 15%,var(--card));color:light-dark(#b45309,#fcd34d)}
+.ib.c4{background:color-mix(in srgb,#db2777 13%,var(--card));color:light-dark(#be185d,#f9a8d4)}
+.ib.ok{background:color-mix(in srgb,var(--ok) 14%,var(--card));color:var(--ok)}
+.ib.warn{background:color-mix(in srgb,var(--warn) 16%,var(--card));color:var(--warn)}
+.ib.bad{background:color-mix(in srgb,var(--bad) 14%,var(--card));color:var(--bad)}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.hd h2{margin:0}.hd .sp{flex:1}
+.top{box-shadow:inset 0 -3px 0 var(--acc)}
+.mpill{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:var(--accsoft);color:var(--acct);font-weight:700;font-size:.82rem;white-space:nowrap}
+.mpill i{width:22px;height:22px;border-radius:50%;background:var(--acc);display:grid;place-items:center;color:#fff}
+.mpill i svg{width:13px;height:13px}
+.mpill .ms{display:none}
+.side button .ib{width:32px;height:32px;border-radius:10px;background:transparent;color:var(--muted)}
+.side button.on .ib{background:var(--acc);color:#fff}
+.side button.on{background:var(--accsoft);color:var(--ink)}
+.tabs button.on svg{background:var(--accsoft);border-radius:10px;padding:3px;width:30px;height:30px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.act{display:flex;gap:12px;align-items:center;text-align:left;padding:14px;border-radius:var(--r);border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink);min-height:72px}
+.act:hover{border-color:var(--acc)}
+.act b{display:block;font-size:.98rem}.act>span:last-child>span{display:block;font-size:.82rem;color:var(--muted)}
+.act.pri{background:var(--acc);border-color:var(--acc);color:#fff}.act.pri>span:last-child>span{color:#ffffffd9}.act.pri .ib{background:#ffffff26;color:#fff}
+.tile .ib{margin-bottom:8px}
+.tile:hover{border-color:var(--acc)}
+.res .kind{width:38px;height:38px;border-radius:12px}
+.upd{display:flex;gap:12px;padding:12px 0}
+.empty .ib{margin:0 auto 10px;width:46px;height:46px;border-radius:14px}
+.acct .role{font-size:.78rem;color:var(--muted)}
+.gate{border:2px solid var(--acc);border-radius:16px;padding:16px;background:var(--accsoft);display:flex;flex-direction:column;gap:10px}
+.gate .btn{align-self:flex-start}
+.msel{position:relative}
+.msel-btn{width:100%;min-height:44px;display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);cursor:pointer;text-align:left;font-size:max(16px,1rem)}
+.msel-btn .v{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msel-btn .n{background:var(--acc);color:#fff;border-radius:999px;font-size:.75rem;font-weight:700;padding:1px 8px}
+.msel-btn[aria-expanded=true]{border-color:var(--acc)}
+.msel-pop{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgb(0 0 0/.18);padding:8px}
+.msel-pop[hidden]{display:none}
+.msel-list{max-height:240px;overflow:auto;margin:6px 0}
+.msel-opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;font-weight:500;margin:0;cursor:pointer;min-height:40px}
+.msel-opt:hover{background:var(--soft)}
+.msel-opt input{width:20px;height:20px;min-height:0;accent-color:var(--acc);flex:none}
+.msel-foot{display:flex;gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px}
+@container app (max-width:760px){.acts{grid-template-columns:minmax(0,1fr)}.act{min-height:60px}.mpill .mt{display:none}.mpill .ms{display:inline}}
+
+/* Round 3: Executive view (openings, funders, action log) */
+:root{--poss:light-dark(#d98a00,#fbbf24);--weak:light-dark(#9aa1ad,#6b7280)}
+.xf.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.xrow{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:12px 4px;cursor:pointer;color:var(--ink);min-height:64px}
+.xrow:hover{background:var(--soft)}
+.xrow .sp b{display:block;line-height:1.3}
+.xrow .sp small{color:var(--muted);font-size:.85rem}
+.xd{width:52px;flex:none;border-radius:12px;background:var(--accsoft);color:var(--acct);text-align:center;padding:5px 0 6px;line-height:1.1}
+.xd small{display:block;font-size:.72rem;font-weight:700}.xd b{font-size:1.25rem}
+.xd.last{background:none;border:1.5px dashed var(--line);color:var(--muted)}
+.xd.any{background:color-mix(in srgb,var(--ok) 13%,var(--card));color:var(--ok);display:grid;place-items:center;height:48px;padding:0}
+.xd.none{background:var(--soft);color:var(--muted);display:grid;place-items:center;height:48px;padding:0}
+.xst{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.fit{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.fit i{width:10px;height:10px;border-radius:50%;flex:none}
+.fit.strong i{background:var(--ok)}.fit.possible i{background:var(--poss)}.fit.weak i{background:var(--weak)}
+.xf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end;margin-top:18px}
+.xf label{margin:0 0 6px}
+details.xg{margin-top:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:0 14px}
+details.xg>summary{cursor:pointer;font-weight:700;min-height:54px;display:flex;align-items:center;gap:10px;list-style:none}
+details.xg>summary::-webkit-details-marker{display:none}
+details.xg>summary .ico{transition:transform .15s}details.xg[open]>summary .ico{transform:rotate(180deg)}
+.xcard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.xcard:hover{border-color:var(--acc)}
+.xcard .open{background:none;border:0;padding:0;text-align:left;cursor:pointer;color:var(--ink);display:flex;gap:12px;align-items:flex-start;font-weight:700;line-height:1.3}
+.xcard .open::after{content:"";position:absolute;inset:0;border-radius:var(--r)}
+.xcard .inf{position:relative;z-index:2}
+.xcard .meta{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;color:var(--muted);margin-top:auto}
+.inf{width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--muted);display:inline-grid;place-items:center;cursor:pointer;padding:0;margin:-6px 0}
+.inf .g{width:20px;height:20px;border-radius:50%;border:1.8px solid currentColor;display:grid;place-items:center;font:700 .78rem/1 Georgia,serif}
+.tip{display:none;position:absolute;z-index:6;left:10px;right:10px;top:calc(100% - 44px);background:#15171c;color:#fff;border-radius:12px;padding:10px 12px;font-size:.86rem;line-height:1.4;box-shadow:0 10px 30px rgb(0 0 0/.3)}
+.inf:hover~.tip,.inf:focus-visible~.tip,.inf[aria-expanded=true]~.tip,.fitrow:has(.inf:hover)~.tip,.fitrow:has(.inf[aria-expanded=true])~.tip{display:block}
+.xbar{display:grid;grid-template-columns:12.5em minmax(0,1fr) 2em;gap:12px;align-items:center;width:100%;border:0;background:none;color:var(--ink);padding:5px 6px;border-radius:10px;cursor:pointer;text-align:left;font-size:.92rem}
+.xbar:hover{background:var(--soft)}.xbar.on{background:var(--accsoft)}
+.xbar .tr{display:flex;gap:2px;height:20px}
+.xbar .tr i{display:block;height:100%;border-radius:4px}
+.xbar .tr .strong{background:var(--ok)}.xbar .tr .possible{background:var(--poss)}.xbar .tr .weak{background:var(--weak)}.xbar .tr .one{background:#2563eb}
+.months.xm{grid-template-columns:repeat(12,minmax(0,1fr));margin-top:16px}
+.xm button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-height:92px;font-size:.82rem}
+.xm button .c{width:70%;background:var(--acc);border-radius:5px 5px 2px 2px;min-height:2px}
+.xm button .c.z{background:var(--line)}
+.xcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.xcal>*{background:var(--card);padding:6px;min-height:84px;font-size:.8rem}
+.xcal .dn{min-height:0;font-weight:700;color:var(--muted);text-align:center;padding:8px 2px}
+.xcal .off{background:var(--soft)}
+.xcal .td .n{background:var(--acc);color:#fff;border-radius:999px;padding:1px 7px}
+.xev{display:block;width:100%;text-align:left;border:0;border-radius:7px;padding:3px 6px;margin-top:4px;font-size:.76rem;font-weight:600;line-height:1.25;cursor:pointer;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.xev.due{background:var(--acc);color:#fff}.xev.opn{background:var(--accsoft);color:var(--acct);outline:1.5px solid var(--acct);outline-offset:-1.5px}.xev.last{background:none;color:var(--muted);outline:1.5px dashed var(--muted);outline-offset:-1.5px}
+.xkey{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:10px}
+.xkey i{display:inline-block;width:14px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.xsteps{list-style:none;margin:0;padding:0;counter-reset:s}
+.xsteps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.xsteps li:first-child{border-top:0}
+.xsteps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--accsoft);color:var(--acct);font-weight:700;display:grid;place-items:center;font-size:.88rem}
+.xsteps a,.xl{display:inline-flex;gap:6px;align-items:center;font-weight:600;margin-top:4px;min-height:32px;overflow-wrap:anywhere}
+.xsteps a svg,.xl svg{width:15px;height:15px}
+.xdates{display:grid;gap:8px;margin:14px 0}
+.xdate{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;flex-wrap:wrap}
+.xdate.sel{border-color:var(--acc);background:var(--accsoft)}
+.xdate .sp{flex:1 1 200px}
+.xwin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:11px 0;border-top:1px solid var(--line)}
+.xwin:first-child{border-top:0}
+.xwin .a{font-weight:700;text-align:right;max-width:11em}
+.xwin small{color:var(--muted);font-size:.84rem;grid-column:1/-1}
+.modal .seg.full{display:flex;margin:14px 0 6px}.modal .seg.full button{flex:1 1 auto;padding:0 6px;font-size:.88rem;white-space:nowrap}
+.ty{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;padding:3px 10px 3px 4px;border-radius:999px;white-space:nowrap;background:var(--soft)}
+.ty .ib{width:22px;height:22px;border-radius:50%}.ty .ib svg{width:13px;height:13px}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.modal ul.pl{margin:6px 0;padding-left:20px}.modal ul.pl li{margin:6px 0}
+@container app (max-width:760px){
+ .xf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.xf .seg{grid-column:1/-1;display:flex}.xf .seg button{flex:1}
+ .xrow{gap:12px;flex-wrap:wrap}.xrow .sp{flex:1 1 calc(100% - 70px)}.xst{flex:1 1 100%;flex-direction:row;align-items:center;padding-left:64px;margin-top:-6px;flex-wrap:wrap;gap:4px 8px}
+ .xbar{grid-template-columns:9em minmax(0,1fr) 1.6em;font-size:.86rem;min-height:36px}
+ .months.xm{gap:3px}.xm button{padding:3px 1px;font-size:.72rem;min-height:80px}
+ .xcal>*{min-height:50px;padding:4px 2px;text-align:center}
+ .xev{font-size:0;height:9px;padding:0;margin-top:3px;pointer-events:none}
+}
+/* one sign-in screen for everyone */
+.tegate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:auto;background:radial-gradient(circle at 82% -10%,rgba(212,160,23,.28),transparent 42%),linear-gradient(160deg,#0b3a1f 0%,#14532d 58%,#0c4223 100%)}
+.tegate-card{width:100%;max-width:430px;background:var(--card);color:var(--ink);border-radius:18px;padding:24px 22px 20px;box-shadow:0 24px 70px rgba(5,25,12,.45);animation:tepop .45s cubic-bezier(.2,1.4,.4,1)}
+.tegate-brand{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.tegate-brand b{display:block;font-size:1.15rem;font-weight:800;line-height:1.15}
+.tegate-brand small{color:var(--muted);font-size:.8rem}
+.tegate h2{font-size:1.4rem;margin:0 0 6px}.tegate p{margin:0 0 12px;color:var(--muted)}
+.tegate-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:1rem;cursor:pointer}
+.tegate-btn:hover{background:var(--soft)}
+.pz{width:64px;height:64px;flex:none;overflow:visible}
+.pz .mp{transform-box:fill-box;transform-origin:50% 50%}
+.pz.drop .mp{animation:tedrop .7s .15s cubic-bezier(.2,1.4,.4,1) both}
+.pz.loop .mp{animation:teloop 1.5s ease-in-out infinite}
+.pz.snap .mp{animation:tedrop .6s .1s cubic-bezier(.2,1.5,.4,1) both}
+.gspin{display:inline-block;width:15px;height:15px;border-radius:50%;border:2px solid var(--line);border-top-color:#14532d;vertical-align:-2px;margin-right:8px;animation:tespin .8s linear infinite}
+.tewel{position:fixed;inset:0;z-index:210;display:grid;place-items:center;padding:20px;background:rgba(6,24,13,.72);animation:tefade .2s ease;cursor:pointer}
+.tewel-card{position:relative;overflow:hidden;width:100%;max-width:420px;padding:32px 26px 26px;border-radius:26px;background:var(--card);color:var(--ink);text-align:center;animation:tepop .45s cubic-bezier(.2,1.4,.4,1)}
+.tewel .pz{width:112px;height:112px;margin:0 auto 12px;display:block}.tewel h2{font-size:1.8rem;margin:0 0 4px;overflow-wrap:anywhere}.tewel p{margin:0;color:var(--muted)}
+.tebits{position:absolute;inset:0;pointer-events:none}
+.tebits i{position:absolute;left:50%;top:34%;width:10px;height:10px;border-radius:3px;opacity:0;animation:teburst .9s .55s ease-out forwards}
+@keyframes tedrop{from{transform:translate(46px,-46px) rotate(50deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes teloop{0%,100%{transform:none}50%{transform:translate(12px,12px) rotate(12deg)}}
+@keyframes tepop{from{transform:scale(.86);opacity:0}to{transform:none;opacity:1}}
+@keyframes tefade{from{opacity:0}}
+@keyframes tespin{to{transform:rotate(360deg)}}
+@keyframes teburst{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(220deg)}}
+@media (prefers-reduced-motion:reduce){.tegate-card,.pz .mp,.tewel,.tewel-card,.gspin{animation:none!important}.tebits{display:none}}
 </style>
 </head>
 <body>
-<main>
-<h1>The Missing Piece is paused</h1>
-<p>This demo is offline for now.</p>
-<div class="box"><p><b>Nothing was deleted.</b> The Missing Piece is kept as it was, and it can be switched back on.</p><p>Questions? Ask Malachi.</p></div>
-</main>
+<div id="app"><div id="screen"></div><div id="modal"></div><div class="toasts" id="toasts" aria-live="polite"></div></div>
+<div id="devroot"></div>
+<script>
+(()=>{
+"use strict";
+// ---------- Monthly themes (titles and goals as supplied by TMP; design notes are Claude's) ----------
+const THEMES=[
+ {m:1,title:'Mentoring Month',goal:'Celebrate mentors and invite more adults to show up for young people.',acc:'#0f766e',acc2:'#5eead4',art:'paths',cta:'Meet a mentor',act:'mentorIntro',feat:['g-mentor','q-jan','c-coat','j-snow']},
+ {m:2,title:'Black History Month',goal:'Honor Black history and spotlight local leaders shaping the future.',acc:'#5b2161',acc2:'#e0b23a',art:'frame',cta:'Local leader story',act:'leader',feat:['g-leaderstory','q-feb','c-homework','j-library']},
+ {m:3,title:'Youth Leadership',goal:'Give young people a platform to share ideas and lead in their communities.',acc:'#3730a3',acc2:'#a5b4fc',art:'mic',cta:'Share a project idea',act:'idea',feat:['g-lead','q-mar','c-gym','j-library']},
+ {m:4,title:'Community Service',goal:'Connect youth and families with ways to give back close to home.',acc:'#2f7d32',acc2:'#bbf7d0',art:'houses',cta:'Join the volunteer day',act:'volunteer',feat:['g-volunteer','c-cleanup','c-pantry','q-apr']},
+ {m:5,title:'Mother’s Day',goal:'Celebrate mothers, grandmothers, and the women who show up for young people.',acc:'#be185d',acc2:'#fbcfe8',art:'card',cta:'Write a private thank-you',act:'thanks',feat:['g-thanks','q-may','c-gym','j-stock']},
+ {m:6,title:'Father’s Day',goal:'Celebrate fathers, father figures, coaches, and male mentors.',acc:'#0b5c8a',acc2:'#7dd3fc',art:'huddle',cta:'Thank a role model',act:'rolemodel',feat:['g-thanks','q-jun','j-camp','i-it']},
+ {m:7,title:'Career Quest',goal:'Help teens explore careers through hands-on experiences.',acc:'#c2410c',acc2:'#fed7aa',art:'compass',cta:'Open the CareerQuest workshop',act:'careerquest',feat:['g-careerquest','i-it','i-health','j-camp']},
+ {m:8,title:'Back-to-School Readiness',goal:'Connect families with school supplies, tutoring, and after-school support.',acc:'#1d4ed8',acc2:'#bfdbfe',art:'backpack',cta:'Open the supply guide',act:'supply',feat:['g-supply','c-tutor','c-homework','c-pantry']},
+ {m:9,title:'Belonging and Connection',goal:'Help young people find trusted adults, supportive peers, and programs that fit their interests.',acc:'#0e7490',acc2:'#a5f3fc',art:'circles',cta:'Find programs for you',act:'directory',feat:['g-belong','c-gym','c-homework','q-sep']},
+ {m:10,title:'Career Readiness',goal:'Build practical skills through résumé writing, interview practice, and career planning.',acc:'#b45309',acc2:'#fde68a',art:'portfolio',cta:'Practice for an interview',act:'interview',feat:['g-interview','g-resume','i-health','j-library']},
+ {m:11,title:'Thanksgiving and Community Giving',goal:'Rally support for youth and families facing hardship in Hartford and East Hartford.',acc:'#9a4a1f',acc2:'#fdba74',art:'neighborhood',cta:'Family support near you',act:'support',feat:['c-pantry','c-coat','c-utility','g-giving']},
+ {m:12,title:'Celebrate Youth Growth',goal:'Recognize young people’s accomplishments and bring the community together for holiday giving.',acc:'#14532d',acc2:'#e0b23a',art:'star',cta:'Add a milestone',act:'milestone',feat:['g-milestone','g-giving','c-toys','j-gift']}
+];
+// Second copy, typed from the supplied calendar, used only by the self-check to catch drift.
+const CALENDAR=['Mentoring Month','Black History Month','Youth Leadership','Community Service','Mother’s Day','Father’s Day','Career Quest','Back-to-School Readiness','Belonging and Connection','Career Readiness','Thanksgiving and Community Giving','Celebrate Youth Growth'];
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MON=MONTHS.map(m=>m.slice(0,3));
+
+const CATS=[['jobs','Jobs'],['internships','Internships'],['guides','Guides'],['quotes','Quotes'],['community','Community help']];
+const ALL=null;
+// Resources: fictional, every item is example content. months: list of month numbers, or null = every month.
+const RESOURCES=[
+ {id:'g-interview',cat:'guides',title:'Interview practice guide',org:'TMP mentors',months:ALL,aud:['mentee'],doc:`INTERVIEW PRACTICE GUIDE (example)\n\n1. Before: read the job post twice. Write down 3 things you are good at that match it.\n2. Practice these questions out loud:\n   - Tell me about yourself.\n   - Why do you want this job?\n   - Tell me about a time you solved a problem.\n   - What questions do you have for us?\n3. Use the 3-part answer: what happened, what you did, how it turned out.\n4. Day of: arrive 10 minutes early, bring a copy of your résumé, dress one step above the job.\n5. After: send a short thank-you within one day.\n\nAsk your mentor to run a 15-minute mock interview with you.`},
+ {id:'g-resume',cat:'guides',title:'Résumé starter guide',org:'TMP mentors',months:[7,10],aud:['mentee'],doc:`RÉSUMÉ STARTER (example)\n\n- Top: your name, city, phone, email.\n- Experience: jobs, volunteering, sports teams, clubs. Start each line with an action word.\n- Skills: tools and languages you can use.\n- Keep it to one page. Ask a mentor to read it.`},
+ {id:'g-supply',cat:'guides',title:'School supply guide',org:'TMP staff',months:[8],aud:['mentee','family'],doc:`SCHOOL SUPPLY GUIDE (example)\n\n- Notebooks, folders, pens, pencils, a calculator for math classes.\n- A backpack with your name inside.\n- Ask staff about the supply table at the program room.\n- Families: request a supply bag through Requests.`},
+ {id:'g-giving',cat:'guides',title:'Holiday giving guide',org:'TMP staff',months:[11,12],aud:['mentee','family'],doc:`HOLIDAY GIVING GUIDE (example)\n\n- Give time: help at a drive or a meal.\n- Give items: new toys, coats, hats and gloves.\n- Give words: write a card to a mentor or neighbor.\n- Drop-off times are posted in Updates.`},
+ {id:'g-mentor',cat:'guides',title:'What to expect from a mentor',org:'TMP staff',months:[1,9],aud:['mentee','family'],doc:`WHAT TO EXPECT FROM A MENTOR (example)\n\n- A mentor is an approved adult who helps you reach a goal.\n- Mentors meet at program events and message in this app.\n- Staff can see program messages to keep everyone safe.\n- You can block or report any conversation.`},
+ {id:'g-volunteer',cat:'guides',title:'Volunteer day checklist',org:'TMP staff',months:[4],aud:['mentee','family'],doc:`VOLUNTEER DAY CHECKLIST (example)\n\n- Closed-toe shoes and weather clothes.\n- Water bottle.\n- Signed family permission (staff will share the form).\n- Meet at the program room at 9:00.`},
+ {id:'g-thanks',cat:'guides',title:'Thank-you note prompts',org:'TMP mentors',months:[5,6],aud:['mentee'],doc:`THANK-YOU NOTE PROMPTS (example)\n\n- One thing you taught me is...\n- I remember when you...\n- Because of you, I...\n- Keep it short. It only needs to be true.`},
+ {id:'g-lead',cat:'guides',title:'Turning an idea into a project',org:'TMP staff',months:[3],aud:['mentee'],doc:`TURNING AN IDEA INTO A PROJECT (example)\n\n1. Name the problem in one sentence.\n2. Who does it affect?\n3. What is one small first step?\n4. Who could help?\nStaff review every idea before it is shared.`},
+ {id:'g-leaderstory',cat:'guides',title:'Local leader story',org:'TMP staff',months:[2],aud:['mentee','family'],doc:`LOCAL LEADER STORY\n\nThis space is reserved for a story about a local leader. Staff add it only after the story is checked with the person.\n\nNo story has been added in this demo.`},
+ {id:'g-careerquest',cat:'guides',title:'CareerQuest workshop guide',org:'CareerQuest',months:[7],aud:['mentee'],doc:`CAREERQUEST WORKSHOP GUIDE (example)\n\n- Hands-on stations: trades, health, tech and media.\n- Bring questions for each station host.\n- Register in the app so staff can plan.`},
+ {id:'g-belong',cat:'guides',title:'Finding your people',org:'TMP mentors',months:[9],aud:['mentee'],doc:`FINDING YOUR PEOPLE (example)\n\n- Pick two interests in your profile.\n- Use Network to find programs and peers who share them.\n- Ask a mentor which group to try first.`},
+ {id:'g-milestone',cat:'guides',title:'Celebrating a milestone',org:'TMP staff',months:[12],aud:['mentee','family'],doc:`CELEBRATING A MILESTONE (example)\n\n- A milestone can be big or small: passing a class, a first job, a new skill.\n- Add it in your profile. You choose who sees it.\n- Staff may ask before sharing any milestone in public.`},
+ {id:'j-stock',cat:'jobs',title:'Part-time stock associate',org:'Sample Market, Hartford',months:ALL,aud:['mentee'],doc:'Example job · weekends · ages 16+.'},
+ {id:'j-camp',cat:'jobs',title:'Summer camp assistant',org:'Sample Parks program',months:[5,6,7],aud:['mentee'],doc:'Example job · summer · ages 15+.'},
+ {id:'j-gift',cat:'jobs',title:'Holiday gift-wrap helper',org:'Sample pop-up shop',months:[11,12],aud:['mentee'],doc:'Example job · December weekends.'},
+ {id:'j-library',cat:'jobs',title:'Library page',org:'Sample Branch Library',months:[1,2,3,4,5,9,10,11],aud:['mentee'],doc:'Example job · after school · shelving and helping visitors.'},
+ {id:'j-snow',cat:'jobs',title:'Neighborhood snow crew',org:'Sample block association',months:[1,2,12],aud:['mentee'],doc:'Example job · on call after storms.'},
+ {id:'i-it',cat:'internships',title:'Summer IT internship',org:'Sample Tech Co.',months:[6,7,8],aud:['mentee'],doc:'Example internship · 6 weeks · help desk and setup.'},
+ {id:'i-health',cat:'internships',title:'Health careers shadow day',org:'Sample Community Clinic',months:[7,10],aud:['mentee'],doc:'Example internship · one day · ages 16+.'},
+ {id:'i-media',cat:'internships',title:'Media lab internship',org:'Sample Studio',months:[6,7],aud:['mentee'],doc:'Example internship · video and audio basics.'},
+ {id:'q-jan',cat:'quotes',title:'“Somebody showed up for me. Now it is my turn.”',org:'Sample quote · written for this demo',months:[1],aud:['mentee']},
+ {id:'q-feb',cat:'quotes',title:'“Know where you come from so you can see where you are going.”',org:'Sample quote · written for this demo',months:[2],aud:['mentee']},
+ {id:'q-mar',cat:'quotes',title:'“Leading starts with one idea said out loud.”',org:'Sample quote · written for this demo',months:[3],aud:['mentee']},
+ {id:'q-apr',cat:'quotes',title:'“Close to home is the best place to start.”',org:'Sample quote · written for this demo',months:[4],aud:['mentee']},
+ {id:'q-may',cat:'quotes',title:'“Thank the people who never missed a game.”',org:'Sample quote · written for this demo',months:[5],aud:['mentee']},
+ {id:'q-jun',cat:'quotes',title:'“Coaches build players. Good ones build people.”',org:'Sample quote · written for this demo',months:[6],aud:['mentee']},
+ {id:'q-sep',cat:'quotes',title:'“You belong in rooms you have not walked into yet.”',org:'Sample quote · written for this demo',months:[9],aud:['mentee']},
+ {id:'q-dec',cat:'quotes',title:'“Look how far you came this year.”',org:'Sample quote · written for this demo',months:[12],aud:['mentee']},
+ {id:'c-pantry',cat:'community',title:'Weekend food pantry',org:'Sample Community Pantry, Hartford',months:ALL,aud:['mentee','family'],doc:'Example · Saturdays 10–1 · no sign-up needed.'},
+ {id:'c-coat',cat:'community',title:'Winter coat drive',org:'Sample Center, East Hartford',months:[11,12,1],aud:['mentee','family'],doc:'Example · coats for kids and adults.'},
+ {id:'c-homework',cat:'community',title:'Free homework help',org:'Sample Library, East Hartford',months:[1,2,3,4,5,8,9,10,11,12],aud:['mentee','family'],doc:'Example · weekdays after school.'},
+ {id:'c-tutor',cat:'community',title:'Tutoring sign-up',org:'TMP volunteers',months:[8,9],aud:['mentee','family'],doc:'Example · math and reading tutors.'},
+ {id:'c-gym',cat:'community',title:'After-school open gym',org:'Sample Rec Center, Hartford',months:[1,2,3,4,5,6,9,10,11,12],aud:['mentee','family'],doc:'Example · weekdays 3–6.'},
+ {id:'c-cleanup',cat:'community',title:'Riverside cleanup day',org:'Sample Parks program',months:[4],aud:['mentee','family'],doc:'Example volunteer day · gloves provided.'},
+ {id:'c-utility',cat:'community',title:'Help with heating bills',org:'Sample Family Center, Hartford and East Hartford',months:[11,12,1],aud:['family'],doc:'Example · info session on bill help programs.'},
+ {id:'c-toys',cat:'community',title:'Holiday toy drive',org:'TMP and Sample partners',months:[12],aud:['mentee','family'],doc:'Example · drop off new toys by Dec 20.'},
+ {id:'c-rides',cat:'community',title:'Rides to program events',org:'TMP staff',months:ALL,aud:['family'],doc:'Example · ask through Requests at least 2 days ahead.'}
+];
+const INTERESTS=['Coding','Music','Basketball','Art','Writing','Cars','Business','Nursing','Dance','Engineering','Gaming','Law','Cooking','Soccer','Photography','Science','Trades','Fashion','Robotics','Health','Track','Film','Teaching','Barbering'];
+const COLORS=['#0f766e','#7c3aed','#be185d','#1d4ed8','#b45309','#15803d','#9a3412','#0e7490','#4338ca','#a21caf'];
+
+// ---------- Sample data (fictional) ----------
+const XPERSON={id:'x1',role:'executive',name:'Executive view',display:'Executive view',title:'Funding',color:'#14532d'};
+function seedData(today){
+ const d=n=>addDays(today,n);
+ const ppl=[];
+ const youth=[
+  ['Jordan Reyes','Hartford',['Coding','Music','Basketball'],'Get a summer job in tech'],
+  ['Amaya Thompson','East Hartford',['Art','Writing'],'Finish my portfolio'],
+  ['Malik Johnson','Hartford',['Cars','Business'],''],
+  ['Sofia Martinez','East Hartford',['Nursing','Dance'],'Shadow a nurse'],
+  ['Devon Carter','Hartford',['Engineering','Gaming'],'Build a robot for the fair'],
+  ['Imani Walker','Hartford',['Law','Writing'],'Join debate team'],
+  ['Luis Ortiz','East Hartford',['Cooking','Soccer'],''],
+  ['Zoe Bennett','Hartford',['Photography','Science'],'Win the science fair'],
+  ['Andre Williams','East Hartford',['Trades','Basketball'],'Start an apprenticeship'],
+  ['Nia Robinson','Hartford',['Fashion','Business'],''],
+  ['Kevin Tran','East Hartford',['Coding','Robotics'],'Learn Python'],
+  ['Jasmine Lee','Hartford',['Health','Track'],'Run a 5K'],
+  ['Marcus Hill','Hartford',['Music','Film'],'Make a short film'],
+  ['Gabriela Cruz','East Hartford',['Teaching','Art'],''],
+  ['Tyrell Adams','Hartford',[],'Open a barbershop one day']
+ ];
+ youth.forEach(([name,city,ints,goal],i)=>ppl.push({id:'y'+(i+1),role:'mentee',name,display:name.split(' ')[0]+' '+name.split(' ')[1][0]+'.',city,interests:ints,goal,vis:{interests:'network',goal:'private'},active:true,created:d(-60+i),color:COLORS[i%COLORS.length],sample:true}));
+ ppl.push({id:'m1',role:'mentor',name:'Dana Brooks',display:'Ms. Dana Brooks',city:'Hartford',interests:['Business','Writing'],focus:'Careers and interviews',approved:true,mentees:['y1','y5','y11'],color:'#7c3aed',sample:true});
+ ppl.push({id:'m2',role:'mentor',name:'Ray Simmons',display:'Coach Ray Simmons',city:'East Hartford',interests:['Basketball','Track'],focus:'Sports and leadership',approved:true,mentees:['y1','y9','y12'],color:'#1d4ed8',sample:true});
+ ppl.push({id:'m3',role:'mentor',name:'Elena Vargas',display:'Ms. Elena Vargas',city:'Hartford',interests:['Writing','Teaching'],focus:'School and college',approved:true,mentees:['y2','y6','y14'],color:'#be185d',sample:true});
+ ppl.push({id:'f1',role:'family',name:'Maria Reyes',display:'Maria Reyes (Reyes family)',city:'Hartford',youth:['y1'],color:'#b45309',sample:true});
+ ppl.push({id:'f2',role:'family',name:'Denise Thompson',display:'Thompson family',city:'East Hartford',youth:['y2'],color:'#0e7490',sample:true});
+ ppl.push({id:'f3',role:'family',name:'Rosa Ortiz',display:'Ortiz family',city:'East Hartford',youth:['y7'],color:'#9a3412',sample:true});
+ ppl.push({id:'p1',role:'partner',name:'Kim Alvarez',display:'Kim Alvarez',org:'CareerQuest host (sample)',city:'Hartford',color:'#4338ca',sample:true});
+ ppl.push({id:'s1',role:'staff',name:'Tasha Greene',display:'Tasha Greene',title:'Program coordinator (sample)',color:'#15803d',sample:true});
+ ppl.push({...XPERSON});
+ ppl.push({id:'dev',role:'developer',name:'Malachi Collins',display:'Malachi Collins',title:'Developer · Technically Enabled',color:'#15171c'});
+ const regs=['y1','y2','y3','y4','y5','y6','y7','y8','y9','y10','y11','y12','y13','g1','g2'];
+ const att={};regs.forEach(r=>att[r]='present');att.y8='absent';att.y11='unknown';att.y12='unknown';
+ return {
+  v:1,people:ppl,
+  guests:[{id:'g1',display:'Chris P. (guest)',note:'Registered for the workshop, not enrolled'},{id:'g2',display:'Ana M. (guest)',note:'Registered for the workshop, not enrolled'}],
+  threads:[
+   {id:'t1',kind:'mentor',topic:'Welcome',people:['y1','m2'],created:d(-9),blocked:[],paused:false,report:null,msgs:[
+    {id:'a1',from:'m2',text:'Welcome to TMP, Jordan. I’m one of the program mentors. Ask me anything about practice schedules or leading a team.',at:d(-9)+'T16:05'},
+    {id:'a2',from:'y1',text:'Thanks Coach. Will do.',at:d(-9)+'T18:40'}]},
+   {id:'t2',kind:'peer',topic:'Coding club',people:['y1','y11'],created:d(-5),blocked:[],paused:false,report:null,msgs:[
+    {id:'a3',from:'y11',text:'You going to coding club Thursday?',at:d(-5)+'T15:20'},
+    {id:'a4',from:'y1',text:'Yeah, I’ll be there.',at:d(-5)+'T15:31'}]}
+  ],
+  connections:[{id:'c1',from:'y1',to:'y11',status:'accepted',at:d(-12)}],
+  familyRequests:[
+   {id:'fr1',family:'f2',youth:'y2',type:'Transportation',when:d(4),area:'East Hartford',note:'Ride needed to the giving drive.',status:'open',at:d(-1)},
+   {id:'fr2',family:'f3',youth:'y7',type:'School supplies',when:d(10),area:'East Hartford',note:'Supply bag for winter term.',status:'open',at:d(-3)}
+  ],
+  workshops:[
+   {id:'w1',title:'CareerQuest: winter career lab',date:d(-4),place:'Program room, East Hartford (sample)',partner:'p1',regs,att,savedBy:null,savedAt:null},
+   {id:'w2',title:'CareerQuest: summer hands-on day',date:null,month:7,place:'Sample Trades Center, Hartford',partner:'p1',regs:['y4','y5','y9'],att:{},savedBy:null,savedAt:null}
+  ],
+  updates:[
+   {id:'u1',src:'staff',text:'Holiday giving drive starts this week. Drop-off at the program room.',at:d(-2),aud:'All mentees and families'},
+   {id:'u2',src:'staff',text:'This month’s theme is live. Add a milestone you are proud of.',at:d(-15),aud:'All mentees'},
+   {id:'u3',src:'staff',text:'Program room closed for the holiday break after Dec 23.',at:d(-6),aud:'All mentees and families'},
+   {id:'u4',src:'mentor',text:'Mock interview night: bring one question you are afraid of.',at:d(-7),aud:'All mentees'},
+   {id:'u5',src:'mentor',text:'Open gym leaders needed for January. Ask Coach Ray.',at:d(-11),aud:'All mentees'},
+   {id:'u6',src:'partner',text:'Thanks for coming to the CareerQuest winter lab.',at:d(-4),aud:'Workshop registrants'},
+   {id:'u7',src:'partner',text:'Summer hands-on day dates coming soon.',at:d(-24),aud:'All mentees'},
+   {id:'u8',src:'staff',text:'New tutoring times posted.',at:d(-40),aud:'All mentees and families'}
+  ],
+  submissions:[],
+  milestones:[{id:'ms1',by:'y1',text:'Passed every class this semester',vis:'mentors',at:d(-20)}],
+  saved:{y1:['g-interview']},
+  drafts:{},
+  audit:[]
+ };
+}
+
+// ---------- Logo, icons and monthly artwork (inline SVG, drawn for this demo) ----------
+const LOGO=(c='currentColor')=>`<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="${c}"/><path d="M8 11h4.6a2.6 2.6 0 1 1 5.2 0H23v5a2.6 2.6 0 1 1 0 5.2V25H8v-3.8a2.6 2.6 0 1 0 0-5.2z" fill="#fff"/></svg>`;
+const IP={
+ home:'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+ chat:'M4 5h16v11H9l-5 4z',
+ book:'M4 4h7a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-5a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h5z',
+ people:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.5-3.5 3.2-5.5 6.5-5.5s6 2 6.5 5.5M16 4.3a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.5 5.2',
+ user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c.6-4 3.8-6.5 8-6.5s7.4 2.5 8 6.5',
+ list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',
+ chart:'M4 20V10M10 20V4M16 20v-7M22 20H2',
+ inbox:'M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 13h5l1.5 3h5L16 13h5',
+ palette:'M12 3a9 9 0 1 0 0 18c1.2 0 1.6-1 1.1-1.9-.6-1-.1-2.1 1.1-2.1H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10zM7.5 12h.01M9.5 7.5h.01M14.5 7.5h.01',
+ cal:'M4 6h16v14H4zM4 10h16M9 3v5M15 3v5',
+ check:'M5 12.5l4.5 4.5L19 7',
+ star:'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
+ flag:'M5 21V4M5 4h11l-2 4 2 4H5',
+ block:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM5.6 5.6l12.8 12.8',
+ down:'M12 4v11M7 10l5 5 5-5M5 20h14',
+ eye:'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+ x:'M6 6l12 12M18 6 6 18',
+ gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+ left:'M15 5l-7 7 7 7',right:'M9 5l7 7-7 7',
+ plus:'M12 5v14M5 12h14',
+ send:'M4 12l16-8-6 16-2.5-6.5z',
+ lock:'M6 11h12v10H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+ clip:'M20 11.5l-8.2 8.2a5 5 0 0 1-7.1-7.1l8.5-8.5a3.3 3.3 0 0 1 4.7 4.7l-8.5 8.5a1.7 1.7 0 0 1-2.4-2.4l7.8-7.8',
+ bookmark:'M6 3h12v18l-6-4-6 4z',
+ out:'M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h11',
+ clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+ copy:'M8 8h12v12H8zM4 16V4h12',
+ shield:'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z',
+ heart:'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z',
+ brief:'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
+ pin:'M12 21s-6-5.7-6-11a6 6 0 0 1 12 0c0 5.3-6 11-6 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+ spark:'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6',
+ gift:'M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-3-6-3-6 0M12 7c2-3 6-3 6 0',
+ mega:'M4 10v4h3l6 4V6L7 10zM17 9a4 4 0 0 1 0 6',
+ car:'M5 16h14l-1.5-5h-11zM3 16h18v3H3zM7 19v2M17 19v2M7.5 13.5h.01M16.5 13.5h.01',
+ down2:'M6 9l6 6 6-6'
+};
+const I=(n,cls='ico')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IP[n]||''}"/></svg>`;
+const KIND_ICON={jobs:'brief',internships:'star',guides:'book',quotes:'chat',community:'heart'};
+const KIND_C={jobs:'c0',internships:'c1',guides:'c2',quotes:'c4',community:'c3'};
+const ROLE_I={mentee:['user','c2'],mentor:['chat','c1'],family:['home','c3'],partner:['brief','c0'],staff:['shield','c4'],executive:['chart','c0']};
+const SRC_I={staff:['shield','c0'],mentor:['chat','c1'],partner:['brief','c3']};
+
+function art(name,A,B){
+ const W='#fff',S='rgba(0,0,0,.18)',L='rgba(255,255,255,.16)';
+ const g=`<defs><linearGradient id="sky-${name}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${A}"/><stop offset="1" stop-color="${A}" stop-opacity=".82"/></linearGradient></defs><rect width="400" height="300" fill="url(#sky-${name})"/>`;
+ const person=(x,y,s,c,h)=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="62" rx="22" ry="5" fill="${S}"/><path d="M-18 60c0-26 8-38 18-38s18 12 18 38z" fill="${c}"/><circle cx="0" cy="8" r="12" fill="${h}"/></g>`;
+ const A_={
+ paths:`${g}<circle cx="320" cy="70" r="34" fill="${B}" opacity=".9"/><path d="M-10 250 C 90 200 120 140 210 150 S 330 120 420 60" stroke="${L}" stroke-width="46" fill="none"/><path d="M-10 290 C 110 250 150 200 230 205 S 350 180 420 130" stroke="${B}" stroke-width="26" fill="none" opacity=".75"/><path d="M-400 700V236Q100 210 200 238T800 226V700z" fill="${S}"/>${person(150,150,1.25,W,B)}${person(196,170,.9,B,W)}`,
+ frame:`${g}<rect x="110" y="40" width="180" height="220" rx="10" fill="${B}"/><rect x="124" y="54" width="152" height="192" rx="6" fill="${S}"/><rect x="132" y="62" width="136" height="176" rx="4" fill="${L}"/><circle cx="200" cy="126" r="30" fill="rgba(255,255,255,.35)"/><path d="M150 232c4-44 26-62 50-62s46 18 50 62z" fill="rgba(255,255,255,.35)"/><path d="M200 18l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z" fill="${B}"/><circle cx="60" cy="80" r="5" fill="${B}"/><circle cx="345" cy="220" r="7" fill="${B}"/><circle cx="330" cy="60" r="4" fill="${W}"/>`,
+ mic:`${g}${[60,95,130].map((r,i)=>`<path d="M${200-r} ${140-r*0.2} a${r} ${r} 0 0 1 ${r*2} 0" stroke="${i%2?B:L}" stroke-width="10" fill="none" stroke-linecap="round"/>`).join('')}<rect x="176" y="80" width="48" height="96" rx="24" fill="${W}"/><path d="M176 112h48M176 132h48" stroke="${A}" stroke-width="4" opacity=".35"/><rect x="176" y="80" width="14" height="96" rx="7" fill="rgba(255,255,255,.5)"/><path d="M158 150c0 30 18 46 42 46s42-16 42-46" stroke="${B}" stroke-width="9" fill="none" stroke-linecap="round"/><rect x="194" y="196" width="12" height="50" fill="${B}"/><ellipse cx="200" cy="252" rx="52" ry="10" fill="${B}"/><ellipse cx="200" cy="270" rx="90" ry="10" fill="${S}"/>`,
+ houses:`${g}<circle cx="80" cy="70" r="30" fill="${B}" opacity=".85"/><path d="M-400 700V224Q200 176 800 224V700z" fill="${S}"/>${[[40,170,W],[130,150,B],[230,165,W],[320,150,B]].map(([x,y,c])=>`<g><rect x="${x}" y="${y}" width="70" height="${230-y}" fill="${c}"/><path d="M${x-8} ${y}l43-34 43 34z" fill="${c===W?B:W}"/><rect x="${x+26}" y="${200}" width="18" height="30" fill="${A}"/><rect x="${x+10}" y="${y+14}" width="14" height="14" fill="${A}" opacity=".6"/><rect x="${x+46}" y="${y+14}" width="14" height="14" fill="${A}" opacity=".6"/></g>`).join('')}<path d="M200 60c-18 0-30 13-30 30 0 24 30 52 30 52s30-28 30-52c0-17-12-30-30-30z" fill="${W}"/><path d="M200 102l-12-12a7 7 0 0 1 12-6 7 7 0 0 1 12 6z" fill="${A}"/>`,
+ card:`${g}<g transform="rotate(-8 200 150)"><rect x="96" y="66" width="208" height="160" rx="10" fill="${S}" transform="translate(8 10)"/><rect x="96" y="66" width="208" height="160" rx="10" fill="${W}"/><path d="M200 66v160" stroke="${B}" stroke-width="3"/><path d="M118 110c16-10 30 8 46-2s22 6 22 6M118 140c18-8 26 6 44-2M118 168c14-6 24 4 38 0" stroke="${A}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M252 170c-26-16-34-30-28-42 5-10 20-10 28 2 8-12 23-12 28-2 6 12-2 26-28 42z" fill="${A}"/></g><circle cx="70" cy="60" r="8" fill="${B}"/><circle cx="340" cy="250" r="10" fill="${B}"/><circle cx="350" cy="70" r="5" fill="${W}"/>`,
+ huddle:`${g}<ellipse cx="200" cy="160" rx="150" ry="104" fill="${S}"/><circle cx="200" cy="160" r="110" fill="${L}"/>${[0,1,2,3,4,5].map(i=>{const a=i/6*Math.PI*2-Math.PI/2,x=200+Math.cos(a)*76,y=160+Math.sin(a)*76;return `<path d="M${200+Math.cos(a)*30} ${160+Math.sin(a)*30} L${x} ${y}" stroke="${i%2?B:W}" stroke-width="22" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="26" fill="${i%2?W:B}"/>`}).join('')}<circle cx="200" cy="160" r="22" fill="${W}"/><path d="M190 160h20M200 150v20" stroke="${A}" stroke-width="5" stroke-linecap="round"/>`,
+ compass:`${g}<circle cx="206" cy="158" r="104" fill="${S}"/><circle cx="200" cy="150" r="104" fill="${B}"/><circle cx="200" cy="150" r="86" fill="${W}"/>${[0,1,2,3,4,5,6,7].map(i=>{const a=i/8*Math.PI*2;return `<path d="M${200+Math.cos(a)*72} ${150+Math.sin(a)*72}L${200+Math.cos(a)*84} ${150+Math.sin(a)*84}" stroke="${A}" stroke-width="${i%2?3:6}" stroke-linecap="round"/>`}).join('')}<path d="M200 150 L232 82 L214 160z" fill="${A}"/><path d="M200 150 L168 218 L186 140z" fill="${B}"/><path d="M200 150 L232 82 L200 150z" fill="${A}"/><circle cx="200" cy="150" r="10" fill="${A}"/><text x="200" y="98" text-anchor="middle" font-size="18" font-weight="700" fill="${A}" font-family="system-ui,sans-serif">N</text>`,
+ backpack:`${g}<ellipse cx="200" cy="262" rx="110" ry="12" fill="${S}"/><path d="M160 70a40 40 0 0 1 80 0" stroke="${B}" stroke-width="12" fill="none"/><rect x="124" y="70" width="152" height="186" rx="40" fill="${W}"/><rect x="124" y="70" width="40" height="186" rx="20" fill="rgba(0,0,0,.06)"/><rect x="146" y="168" width="108" height="70" rx="16" fill="${B}"/><path d="M146 190h108" stroke="${A}" stroke-width="4" opacity=".5"/><rect x="190" y="176" width="20" height="8" rx="4" fill="${A}"/><path d="M290 70l34 120" stroke="${B}" stroke-width="14" stroke-linecap="round"/><path d="M324 190l6 22-16-14z" fill="${W}"/><rect x="60" y="200" width="50" height="62" rx="4" fill="${B}" transform="rotate(-10 85 231)"/><path d="M66 214h36M66 226h36" stroke="${A}" stroke-width="3" transform="rotate(-10 85 231)"/>`,
+ circles:`${g}${(()=>{const n=[[200,150,34,W],[110,90,24,B],[300,86,22,W],[96,218,20,W],[306,214,26,B],[200,250,16,B],[200,44,14,W]];return n.slice(1).map(([x,y])=>`<path d="M200 150L${x} ${y}" stroke="${L}" stroke-width="8"/>`).join('')+`<path d="M110 90L300 86M96 218L200 250L306 214" stroke="${L}" stroke-width="5" fill="none"/>`+n.map(([x,y,r,c])=>`<circle cx="${x+4}" cy="${y+6}" r="${r}" fill="${S}"/><circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`).join('')})()}<circle cx="200" cy="150" r="14" fill="${A}"/>`,
+ portfolio:`${g}<ellipse cx="200" cy="250" rx="130" ry="12" fill="${S}"/><rect x="88" y="86" width="150" height="120" rx="6" fill="${W}" transform="rotate(-8 163 146)"/><path d="M110 112h90M110 132h100M110 152h70" stroke="${A}" stroke-width="5" opacity=".5" transform="rotate(-8 163 146)" stroke-linecap="round"/><path d="M170 90v-18a10 10 0 0 1 10-10h40a10 10 0 0 1 10 10v18" stroke="${B}" stroke-width="10" fill="none"/><rect x="110" y="90" width="180" height="152" rx="16" fill="${B}"/><rect x="110" y="140" width="180" height="10" fill="rgba(0,0,0,.12)"/><rect x="186" y="132" width="28" height="26" rx="6" fill="${W}"/><circle cx="318" cy="80" r="22" fill="${W}"/><path d="M308 80l7 7 13-14" stroke="${A}" stroke-width="5" fill="none" stroke-linecap="round"/>`,
+ neighborhood:`${g}<circle cx="300" cy="64" r="22" fill="${B}"/><path d="M-400 700V212h1200v488z" fill="${S}"/><path d="M186 300c8-34-8-62 4-88h22c-12 26 4 54-4 88z" fill="rgba(255,255,255,.32)"/>${[[66,140,48],[118,160,46],[224,150,48],[278,166,44]].map(([x,y,w],i)=>`<rect x="${x}" y="${y}" width="${w}" height="${212-y}" fill="${i%2?B:W}"/><path d="M${x-5} ${y}l${w/2+5} -22 ${w/2+5} 22z" fill="${i%2?W:B}"/><rect x="${x+w/2-7}" y="190" width="14" height="22" fill="${A}"/><rect x="${x+8}" y="${y+12}" width="11" height="11" fill="${A}" opacity=".5"/>`).join('')}<text x="114" y="240" text-anchor="middle" font-size="14" font-weight="700" fill="${W}" font-family="system-ui,sans-serif">Hartford</text><text x="282" y="240" text-anchor="middle" font-size="14" font-weight="700" fill="${W}" font-family="system-ui,sans-serif">East Hartford</text><path d="M200 128c-14-9-19-20-14-27 4-6 12-5 14 1 2-6 10-7 14-1 5 7 0 18-14 27z" fill="${W}"/>`,
+ star:`${g}${[150,110,70].map((r,i)=>`<path d="M${80-r*0.2} 300 A ${r*1.6} ${r*1.6} 0 0 1 ${80+r*2.6} ${300-r*1.6}" stroke="${i===1?B:L}" stroke-width="${i===1?10:16}" fill="none" stroke-linecap="round"/>`).join('')}<g transform="translate(270 100)"><path d="M6 6l14 30 33 4-24 23 6 33-29-16-29 16 6-33-24-23 33-4z" fill="${S}" transform="translate(4 8)"/><path d="M0 -40l14 30 33 4-24 23 6 33-29-16-29 16 6-33-24-23 33-4z" fill="${B}"/><path d="M0 -40l14 30 33 4-24 23 6 33-29-16z" fill="rgba(255,255,255,.25)"/></g>${[[60,60,5],[120,40,4],[340,220,6],[200,70,4],[360,40,3],[90,140,4]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${W}"/>`).join('')}`
+ };
+ return `<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" style="overflow:visible" role="img" aria-label="${name} artwork">${A_[name]||g}</svg>`;
+}
+
+// ---------- Dates: local calendar dates as YYYY-MM-DD, never device time changes ----------
+const pad=n=>String(n).padStart(2,'0');
+const iso=dt=>`${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
+const parse=s=>{const [y,m,d]=s.slice(0,10).split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return iso(d)};
+const addMonths=(s,n)=>{const d=parse(s),day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return iso(d)};
+const realToday=()=>iso(new Date());
+const monthOf=s=>parse(s).getMonth()+1;
+const yearOf=s=>parse(s).getFullYear();
+const fmt=(s,o={month:'short',day:'numeric',year:'numeric'})=>parse(s).toLocaleDateString('en-US',o);
+const fmtT=s=>{if(!s)return'';const [d,t]=s.split('T');let x='';if(t){const [h,m]=t.split(':').map(Number);x=' · '+((h%12)||12)+':'+pad(m)+(h<12?' AM':' PM')}return fmt(d,{month:'short',day:'numeric'})+x};
+const diffDays=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=p=>p+Math.random().toString(36).slice(2,8);
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+// ---------- State ----------
+const BUILD='TMP-R4 · v0.4.0';
+const DEFAULT_FLAGS={messaging:true,peers:true,helpRoute:'any',saving:true,familyReq:true,safety:true,attendanceEdit:true,exportTotals:true,artwork:true,themeEditor:true};
+const DEFAULT_LOOK={theme:'system',text:'m',contrast:false,motion:false,frame:false,longTitle:false};
+const DEFAULT_SYS={latency:0,offline:false,failNext:false,notify:true,showIds:false,autosave:true};
+function freshState(){
+ const t=realToday();
+ return {data:seedData(t),seededOn:t,clock:{preview:null},session:{user:null,viewAs:null},ui:{route:{},thread:null,resCat:'all',netFilter:[],dev:{open:false,tab:'time'},monthsSeen:[]},flags:{...DEFAULT_FLAGS},look:{...DEFAULT_LOOK},sys:{...DEFAULT_SYS},snapshot:null};
+}
+let S=null;
+
+// ---------- Who is acting ----------
+const person=(D,id)=>D.people.find(p=>p.id===id)||(D.guests||[]).find(g=>g.id===id);
+const isDev=s=>s.session.user==='dev';
+const actorId=s=>isDev(s)?(s.session.viewAs||'y1'):s.session.user;
+const roleOf=s=>{const p=person(s.data,actorId(s));return p?p.role:null};
+// One preview clock for every date-dependent screen. Ordinary accounts always see the real date.
+const now=s=>isDev(s)&&s.clock.preview?s.clock.preview:realToday();
+const stamp=s=>now(s)+'T'+new Date().toTimeString().slice(0,5);
+const themeFor=d=>{const t=THEMES[monthOf(d)-1];return t};
+
+function audit(s,action){s.data.audit.unshift({at:realToday()+'T'+new Date().toTimeString().slice(0,8),preview:now(s),actor:s.session.user,as:actorId(s),action});s.data.audit=s.data.audit.slice(0,200)}
+
+// ---------- Actions (each changes state; the self-check runs them on a copy) ----------
+const Act={
+ createProfile(s,{name,city,interests}){
+  const D=s.data,n=D.people.filter(p=>p.role==='mentee').length+1;
+  const parts=name.trim().split(/\s+/);
+  const p={id:'y'+uid(''),role:'mentee',name:name.trim(),display:parts[0]+(parts[1]?' '+parts[1][0]+'.':''),city,interests,goal:'',vis:{interests:'network',goal:'private'},active:true,created:now(s),color:COLORS[n%COLORS.length],sample:true,selfMade:true};
+  D.people.push(p);return p;
+ },
+ updateProfile(s,id,patch){Object.assign(person(s.data,id),patch)},
+ askHelp(s,{from,mentor,topic,text}){
+  const route=s.flags.helpRoute;const t={id:uid('t'),kind:'help',topic,people:mentor&&route==='any'?[from,mentor]:[from],status:mentor&&route==='any'?'open':'match',created:now(s),blocked:[],paused:false,report:null,msgs:[{id:uid('m'),from,text,at:stamp(s)}]};
+  s.data.threads.unshift(t);return t;
+ },
+ match(s,tid,mentor){const t=s.data.threads.find(x=>x.id===tid);t.people.push(mentor);t.status='open';t.msgs.push({id:uid('m'),sys:true,text:'Staff matched this request with '+person(s.data,mentor).display+'.',at:stamp(s)});},
+ send(s,tid,from,text,attach){const t=s.data.threads.find(x=>x.id===tid);if(t.paused||t.blocked.length)return false;t.msgs.push({id:uid('m'),from,text,attach:attach||null,at:stamp(s)});return true},
+ block(s,tid,by){const t=s.data.threads.find(x=>x.id===tid);if(!t.blocked.includes(by))t.blocked.push(by);t.msgs.push({id:uid('m'),sys:true,text:person(s.data,by).display+' blocked contact in this conversation.',at:stamp(s)})},
+ unblock(s,tid,by){const t=s.data.threads.find(x=>x.id===tid);t.blocked=t.blocked.filter(x=>x!==by);t.msgs.push({id:uid('m'),sys:true,text:'Contact unblocked.',at:stamp(s)})},
+ report(s,tid,by,reason,note){const t=s.data.threads.find(x=>x.id===tid);t.paused=true;t.report={by,reason,note,at:stamp(s),status:'open'};t.msgs.push({id:uid('m'),sys:true,text:'Reported to staff. Messages are paused while staff review.',at:stamp(s)})},
+ ackReport(s,tid,staff){const t=s.data.threads.find(x=>x.id===tid);t.report.status='acknowledged';t.report.ackBy=staff;t.report.ackAt=stamp(s);t.msgs.push({id:uid('m'),sys:true,text:'Staff reviewed the report.'+(t.blocked.length?' The block stays in place.':''),at:stamp(s)})},
+ connect(s,from,to){const D=s.data;if(D.connections.some(c=>(c.from===from&&c.to===to)||(c.from===to&&c.to===from)))return;D.connections.push({id:uid('c'),from,to,status:'requested',at:now(s)})},
+ accept(s,cid){const c=s.data.connections.find(x=>x.id===cid);c.status='accepted'},
+ save(s,who,rid){const v=s.data.saved[who]||(s.data.saved[who]=[]);if(!v.includes(rid))v.push(rid)},
+ unsave(s,who,rid){s.data.saved[who]=(s.data.saved[who]||[]).filter(x=>x!==rid)},
+ familyRequest(s,r){const x={id:uid('fr'),status:'open',at:now(s),...r};s.data.familyRequests.unshift(x);return x},
+ ackFamily(s,id,staff,response){const r=s.data.familyRequests.find(x=>x.id===id);r.status='acknowledged';r.response=response;r.ackBy=staff;r.ackAt=stamp(s)},
+ saveAttendance(s,wid,att,by){const w=s.data.workshops.find(x=>x.id===wid);w.att={...w.att,...att};w.savedBy=by;w.savedAt=stamp(s)},
+ register(s,wid,who){const w=s.data.workshops.find(x=>x.id===wid);if(!w.regs.includes(who))w.regs.push(who)},
+ submit(s,x){s.data.submissions.unshift({id:uid('sb'),at:stamp(s),month:monthOf(now(s)),...x})},
+ milestone(s,by,text,vis){s.data.milestones.unshift({id:uid('ms'),by,text,vis,at:now(s)})},
+ draft(s,m,text){s.data.drafts[m]={text,at:stamp(s),by:actorId(s)}}
+};
+
+// ---------- Program totals ----------
+function stats(s){
+ const D=s.data,d=now(s);
+ const mentees=D.people.filter(p=>p.role==='mentee'&&p.active);
+ const w=D.workshops[0],vals=w.regs.map(r=>w.att[r]||'unknown');
+ const present=vals.filter(v=>v==='present').length,absent=vals.filter(v=>v==='absent').length,unknown=vals.filter(v=>v==='unknown').length;
+ const recent=D.updates.filter(u=>{const k=diffDays(d,u.at);return k>=0&&k<=30});
+ const bySrc={staff:0,mentor:0,partner:0};recent.forEach(u=>bySrc[u.src]++);
+ return {active:mentees.length,regs:w.regs.length,regMentees:w.regs.filter(r=>r[0]==='y').length,present,absent,unknown,pct:w.regs.length?Math.round(present/w.regs.length*100):0,
+  openFamily:D.familyRequests.filter(r=>r.status==='open').length,
+  flagged:D.threads.filter(t=>t.report&&t.report.status==='open').length,
+  reviewed:D.threads.filter(t=>t.report&&t.report.status==='acknowledged').length,
+  needMatch:D.threads.filter(t=>t.status==='match').length,
+  bySrc,recentCount:recent.length,
+  noGoal:mentees.filter(p=>!p.goal).length,noInterests:mentees.filter(p=>!p.interests.length).length,
+  oldFamily:D.familyRequests.filter(r=>r.status==='open'&&diffDays(d,r.at)>2).length};
+}
+const resFor=(m,aud)=>RESOURCES.filter(r=>(r.months===null||r.months.includes(m))&&(!aud||r.aud.includes(aud)));
+
+// ---------- Saving (this browser only) ----------
+const KEY='tmp-demo-r1';
+function persist(){
+ try{window.claude?.hot?.snapshot?.(()=>S)}catch(e){}
+ if(!S.sys.autosave)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
+function loadSaved(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.data&&v.data.v===1)return v}catch(e){}return null}
+
+// ---------- Small UI helpers ----------
+const $=q=>document.querySelector(q);
+const av=(p,sz)=>p?`<span class="av" style="background:${p.color||'#555'}${sz?`;width:${sz}px;height:${sz}px`:''}">${esc((p.display||p.name||'?').replace(/^(Ms\.|Coach)\s/,'').split(' ').map(w=>w[0]).join('').slice(0,2))}</span>`:'';
+const ROLE_NAME={mentee:'Mentee',mentor:'Mentor',family:'Family',partner:'Partner',staff:'Staff',executive:'Executive',developer:'Developer'};
+const VIS={self:'Only you',family:'You, your family, mentors and staff',mentors:'You, your mentors and staff',network:'Everyone in the program network',private:'You and program staff'};
+const SRC={staff:'Staff',mentor:'Mentors',partner:'Partners'};
+const ex='<span class="tag ex">Example</span>';
+function toast(t){const b=$('#toasts');if(!b)return;b.innerHTML='';const e=document.createElement('div');e.className='toast';e.textContent=t;b.appendChild(e);clearTimeout(toast.t);toast.t=setTimeout(()=>e.remove(),2800)}
+function modal(html,mount){const m=$('#modal');m.innerHTML=`<div class="scrim" data-a="scrim"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`;const f=m.querySelector('input,select,textarea,button.pri');if(f)setTimeout(()=>f.focus(),30);mount&&mount(m)}
+function closeModal(){$('#modal').innerHTML=''}
+const mh=(t,sub)=>`<div class="mh"><h2>${t}</h2><button class="btn ghost sm" data-a="close" aria-label="Close">${I('x')}</button></div>${sub?`<p class="muted small">${sub}</p>`:''}`;
+const aud=t=>`<div class="aud">${I('eye')}<span>Who can see this: ${esc(t)}</span></div>`;
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+// Every send goes through the simulated network. Nothing leaves the device.
+async function sim(btn,fn,note){
+ if(S.sys.offline){toast('Offline (simulated). Nothing was sent. Try again when back online.');return false}
+ if(S.sys.failNext){S.sys.failNext=false;persist();toast('Send failed (simulated). Your text is still here.');return false}
+ if(S.sys.latency){if(btn){btn.disabled=true;btn.dataset.l=btn.innerHTML;btn.textContent='Sending…'}await delay(S.sys.latency)}
+ fn();persist();
+ if(note&&S.sys.notify)toast(note+' · simulated, nothing sent');
+ return true;
+}
+async function saveFile(name,text){
+ try{const dl=window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads'),delay(4000).then(()=>null)]):null;
+  if(dl){await dl.save({filename:name,data:text});return true}}catch(e){}
+ try{const u=URL.createObjectURL(new Blob([text],{type:'text/plain'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return true}catch(e){return false}
+}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Copy is blocked here. Select the text and copy it by hand.')}}
+const nextMonthWith=(cat,m)=>{for(let k=1;k<=12;k++){const mm=(m-1+k)%12+1;if(RESOURCES.some(r=>r.cat===cat&&(r.months===null||r.months.includes(mm))))return MONTHS[mm-1]}return null};
+// ---------- Round 2 helpers: icon tiles and dropdown multi-select ----------
+const ib=(n,c='',sm)=>`<span class="ib ${c} ${sm?'sm':''}">${I(n)}</span>`;
+const hd=(icon,title,extra='',c='')=>`<div class="hd">${ib(icon,c,1)}<h2>${title}</h2><span class="sp"></span>${extra}</div>`;
+const mselText=(v,ph)=>v.length?(v.length<=2?v.join(', '):v.slice(0,2).join(', ')+' +'+(v.length-2)):ph;
+function msel(id,opts,sel,ph='Pick any'){
+ return `<div class="msel" id="${id}" data-ph="${esc(ph)}"><button type="button" class="msel-btn" aria-haspopup="listbox" aria-expanded="false" data-a="mselOpen" data-id="${id}"><span class="v">${esc(mselText(sel,ph))}</span>${sel.length?`<span class="n">${sel.length}</span>`:''}${I('down2')}</button><div class="msel-pop" hidden><input type="search" class="msel-q" placeholder="Search" aria-label="Search the list" data-msel-q="${id}"><div class="msel-list" role="listbox" aria-multiselectable="true">${opts.map(o=>`<label class="msel-opt"><input type="checkbox" value="${esc(o)}" ${sel.includes(o)?'checked':''}> ${esc(o)}</label>`).join('')}</div><div class="msel-foot"><button type="button" class="btn sm ghost" data-a="mselClear" data-id="${id}">Clear</button><button type="button" class="btn sm pri" data-a="mselDone" data-id="${id}">Done</button></div></div></div>`;
+}
+const mselVals=id=>[...document.querySelectorAll('#'+id+' .msel-list input:checked')].map(i=>i.value);
+function mselSync(id){const w=document.getElementById(id);if(!w)return;const v=mselVals(id),b=w.querySelector('.msel-btn');b.querySelector('.v').textContent=mselText(v,w.dataset.ph);let n=b.querySelector('.n');if(v.length){if(!n){n=document.createElement('span');n.className='n';b.insertBefore(n,b.lastElementChild)}n.textContent=v.length}else n&&n.remove()}
+function mselClose(id){const w=document.getElementById(id);if(!w)return;const p=w.querySelector('.msel-pop');if(p.hidden)return;p.hidden=true;w.querySelector('.msel-btn').setAttribute('aria-expanded','false');if(id==='netF'){S.ui.netFilter=mselVals('netF');render()}else if(XMS[id]){xUI()[XMS[id]]=mselVals(id);render()}}
+
+// ---------- Developer sign-in (TE-DEV-001: named developer, same sign-in screen) ----------
+// The hosted site opens with one Google sign-in. Anywhere else (this file on a computer, or the private Claude preview) it opens as a local preview.
+const HOSTED=['tmp.thebiggercanvas.com'];
+const isHosted=()=>HOSTED.includes(location.hostname);
+
+// ---------- Navigation (menus stay the same every month) ----------
+const NAV={
+ mentee:[['home','Home','home'],['messages','Messages','chat'],['resources','Resources','book'],['network','Network','people'],['profile','Profile','user']],
+ mentor:[['home','Home','home'],['messages','Messages','chat'],['resources','Resources','book'],['network','Network','people'],['profile','Profile','user']],
+ family:[['home','Home','home'],['requests','Requests','inbox'],['resources','Support','book'],['profile','Profile','user']],
+ partner:[['roster','Session roster','list']],
+ staff:[['dashboard','Dashboard','chart'],['queue','Queue','inbox'],['people','People','people'],['themes','Themes','palette'],['resources','Resources','book']],
+ executive:[['openings','Openings','cal'],['funders','Funders','people'],['actions','Action log','list']]
+};
+const route=()=>{const r=roleOf(S),k=S.ui.route[actorId(S)];return NAV[r].some(n=>n[0]===k)?k:NAV[r][0][0]};
+function badge(k){const st=stats(S),me=actorId(S),r=roleOf(S);
+ if(k==='queue'&&r==='staff'){const n=st.flagged+st.openFamily+st.needMatch;return n?`<span class="badge">${n}</span>`:''}
+ if(k==='messages'){const n=S.data.threads.filter(t=>t.people.includes(me)&&t.msgs.length&&!t.msgs[t.msgs.length-1].sys&&t.msgs[t.msgs.length-1].from!==me&&!(t.read||{})[me]).length;return n?`<span class="badge">${n}</span>`:''}
+ if(k==='requests'){return ''}return ''}
+
+function themeNow(){const d=now(S),t=themeFor(d);return {...t,year:yearOf(d),title:S.look.longTitle?t.title+' and Holiday Giving Across Hartford and East Hartford Neighborhoods':t.title}}
+
+function render(o={}){
+ const d=now(S),t=themeNow();
+ const R=document.documentElement;R.style.setProperty('--acc',t.acc);R.style.setProperty('--acc2',t.acc2);
+ if(S.look.theme==='system'){if(R.dataset.tmpTheme){R.removeAttribute('data-theme');delete R.dataset.tmpTheme}}else{R.dataset.theme=S.look.theme;R.dataset.tmpTheme=1}
+ R.style.fontSize={s:'15px',m:'16px',l:'18px'}[S.look.text];
+ document.body.classList.toggle('hc',S.look.contrast);document.body.classList.toggle('rm',S.look.motion);document.body.classList.toggle('framed',isDev(S)&&S.look.frame);
+ if(isDev(S)&&!S.ui.monthsSeen.includes(yearOf(d)+'-'+monthOf(d)))S.ui.monthsSeen.push(yearOf(d)+'-'+monthOf(d));
+ $('#screen').innerHTML=G.on&&!G.ready?gateScreen():S.session.user?shell():signIn();
+ if(o.keepDev){const set=(id,v)=>{const e=$('#'+id);if(e)e.textContent=v};set('devDate',fmt(d,{weekday:'short',month:'long',day:'numeric',year:'numeric'}));set('devTheme',MONTHS[t.m-1]+' · '+themeFor(d).title);set('previewDate',S.clock.preview?fmt(d):'Off · showing today');set('devYear',yearOf(d))}else renderDev();
+ persist();
+}
+
+function signIn(){
+ const t=themeNow();
+ const accts=(G.exec?[['x1','Openings, funders and action log']]:[]).concat([['y1','Youth in the program'],['m1','Program mentor'],['f1','Parent of Jordan'],['p1','CareerQuest host'],['s1','Program staff']]);
+ return `<div class="signin">
+ <section class="left"><div class="brand">${LOGO('rgba(255,255,255,.22)')}<span>The Missing Piece</span></div>
+  <div><div class="mo" style="opacity:.85;font-weight:700">${MONTHS[t.m-1]} ${t.year}</div><h1 style="color:#fff">${esc(t.title)}</h1><p style="opacity:.92">${esc(t.goal)}</p></div>
+  <div class="art">${art(t.art,t.acc,t.acc2)}</div></section>
+ <section class="right">
+  <h2 style="font-size:1.6rem">${G.on?'Choose a view':'Sign in'}</h2>
+  <div class="alert">${I('lock')}<div>${G.on?'<b>Signed in as '+esc(G.user.email)+'.</b> ':'<b>Simulated sign-in.</b> No passwords. '}People and program records are fictional sample data.${G.exec?' The Executive view holds real funding research.':''}</div></div>
+  <div class="grid" style="gap:10px">${accts.map(([id,sub])=>{const p=person(S.data,id);return `<button class="acct" data-a="signin" data-id="${id}">${av(p)}<span class="sp"><b>${esc(p.display)}</b><br><span class="muted small">${ROLE_NAME[p.role]} · ${sub}</span></span>${ib(ROLE_I[p.role][0],ROLE_I[p.role][1],1)}</button>`}).join('')}</div>
+  <button class="btn" data-a="newProfile">${I('plus')} New here? Create a youth profile</button>
+  ${G.on?`<button class="btn" data-a="gOut">${I('out')} Sign out</button>`:''}${G.on&&!G.exec?'':`<div class="gate" id="devGateBox"><div class="row" style="flex-wrap:nowrap">${ib('lock')}<div class="sp"><b>Are you Malachi?</b><br><span class="small muted">Developer access with full demo controls.</span></div></div><button class="btn pri" data-a="devGate" id="devGate">${I('user')} Open developer view</button><span class="note">${G.on?'Open to your account only.':'Local preview: opens without Google here. On tmp.thebiggercanvas.com it asks for Google sign-in.'}</span></div>`}
+ </section></div>`;
+}
+
+function shell(){
+ const r=roleOf(S),me=person(S.data,actorId(S)),k=route(),t=themeNow(),d=now(S);
+ const dev=isDev(S),pv=dev&&S.clock.preview&&S.clock.preview!==realToday();
+ const banner=dev?`<div class="pv" role="status">${I('gear')}<span><b>Developer view</b> · as ${esc(me.display)} (${ROLE_NAME[r].toLowerCase()})</span><span class="pill">${pv?'Previewing '+fmt(d):'Today · '+fmt(d)}</span><span class="sp"></span>${pv?`<button class="btn sm" data-a="today">Exit preview</button>`:''}</div>`:'';
+ return `<div class="head">${banner}<header class="top"><div class="brand">${LOGO('var(--acc)')}<span class="wm">The Missing Piece</span></div><span class="mpill" title="This month’s theme"><i>${I('spark')}</i><span class="mt">${MON[t.m-1]} · ${esc(themeFor(d).title)}</span><span class="ms">${MON[t.m-1]}</span></span><span class="sp"></span>
+ <div class="who">${av(me)}<span class="nm"><b>${esc(me.display)}</b><small>${ROLE_NAME[r]}${dev?' · viewed by developer':''}</small></span></div>
+ <button class="btn ghost sm" data-a="signout" aria-label="${G.on?'Switch view':'Sign out'}">${I('out')}<span class="nm">${G.on?'Switch view':'Sign out'}</span></button></header></div>
+ <div class="shell"><nav class="side" aria-label="Main">${NAV[r].map(([id,l,ic])=>`<button class="${id===k?'on':''}" data-a="go" data-r="${id}"><span class="ib">${I(ic)}</span><span class="sp">${l}</span>${badge(id)}</button>`).join('')}<p class="note">${r==='executive'?'Real funding research, checked '+fmt(EXEC.asOf):'Sample data · fictional people and opportunities'}</p></nav>
+ <main id="main">${view(r,k)}</main></div>
+ <nav class="tabs" aria-label="Main">${NAV[r].map(([id,l,ic])=>`<button class="${id===k?'on':''}" data-a="go" data-r="${id}">${I(ic)}<span>${l}</span></button>`).join('')}</nav>`;
+}
+
+function view(r,k){
+ const V={mentee:{home:menteeHome,messages:messages,resources:resources,network:network,profile:profile},
+  mentor:{home:mentorHome,messages:messages,resources:resources,network:network,profile:profile},
+  family:{home:familyHome,requests:familyRequests,resources:resources,profile:profile},
+  partner:{roster:roster},
+  staff:{dashboard:dashboard,queue:queue,people:people,themes:themes,resources:resources},
+  executive:{openings:openings,funders:funders,actions:actionlog}};
+ return V[r][k]();
+}
+
+function hero(t,cta=true){
+ const showArt=S.flags.artwork;
+ return `<section class="hero" style="${showArt?'':'grid-template-columns:minmax(0,1fr)'}"><div class="txt"><div class="mo">${MONTHS[t.m-1]} ${t.year} · This month at TMP</div><h1 id="heroTitle">${esc(t.title)}</h1><p>${esc(t.goal)}</p>${cta?`<button class="btn" data-a="cta" data-act="${t.act}">${esc(t.cta)} ${I('right')}</button>`:''}</div>${showArt?`<div class="art">${art(t.art,t.acc,t.acc2)}</div>`:''}</section>`;
+}
+function resCard(r){return `<button class="res" data-a="res" data-id="${r.id}"><span class="k"><span class="kind ib ${KIND_C[r.cat]}">${I(KIND_ICON[r.cat])}</span><span class="tag">${CATS.find(c=>c[0]===r.cat)[1]}</span>${ex}${(S.data.saved[actorId(S)]||[]).includes(r.id)?`<span class="tag ok">${I('check')}Saved</span>`:''}</span><h3>${esc(r.title)}</h3><span class="muted small">${esc(r.org)}</span></button>`}
+function updatesList(n=4){const d=now(S);const u=S.data.updates.filter(x=>{const k=diffDays(d,x.at);return k>=0&&k<=30}).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,n);
+ return u.length?`<div class="card list">${u.map(x=>`<div class="upd">${ib(SRC_I[x.src][0],SRC_I[x.src][1],1)}<div class="sp"><div class="row"><span class="tag">From ${SRC[x.src].toLowerCase()}</span><span class="muted small">${fmt(x.at,{month:'short',day:'numeric'})}</span>${ex}</div><p>${esc(x.text)}</p><span class="note">Shared with: ${esc(x.aud)}</span></div></div>`).join('')}</div>`:`<div class="empty">${ib('mega')}No updates in the 30 days before ${fmt(d)}.</div>`}
+
+function menteeHome(){
+ const t=themeNow(),me=person(S.data,actorId(S));
+ const feat=t.feat.map(id=>RESOURCES.find(r=>r.id===id)).filter(r=>r&&r.aud.includes('mentee'));
+ const saved=(S.data.saved[me.id]||[]).length;
+ return `${hero(t)}
+ <div class="acts sec" style="margin-top:18px"><button class="act pri" data-a="askHelp">${ib('chat')}<span><b>Ask a mentor for help</b><span>An approved mentor replies here</span></span></button><button class="act" data-a="go" data-r="network">${ib('people','c2')}<span><b>Find peers</b><span>People who share your interests</span></span></button><button class="act" data-a="go" data-r="resources">${ib('bookmark','c3')}<span><b>Saved · ${saved}</b><span>Jobs, guides and more</span></span></button></div>
+ <section class="sec">${hd('spark','Picked for '+MONTHS[t.m-1])}<div class="feat">${feat.map(resCard).join('')}</div></section>
+ <div class="grid g2 sec"><section>${hd('star','My goal')}<div class="card">${me.goal?`<h3>${esc(me.goal)}</h3>`:'<p class="muted">No goal yet.</p>'}<div class="row" style="margin-top:10px"><span class="tag">${I('lock')}${me.vis.goal==='private'?'Private: you and staff':'Shown in the network'}</span><span class="sp"></span><button class="btn sm" data-a="go" data-r="profile">${me.goal?'Edit':'Set a goal'}</button></div></div></section>
+ <section>${hd('mega','Updates')}${updatesList(3)}</section></div>`;
+}
+
+function mentorHome(){
+ const t=themeNow(),me=person(S.data,actorId(S));
+ const mine=me.mentees.map(id=>person(S.data,id));
+ const threads=S.data.threads.filter(x=>x.people.includes(me.id));
+ const waiting=threads.filter(x=>{const l=x.msgs.filter(m=>!m.sys).pop();return l&&l.from!==me.id}).length;
+ return `${hero(t)}
+ <div class="tiles sec" style="margin-top:18px"><button class="tile" data-a="go" data-r="messages">${ib('chat','c1',1)}<span>Waiting for your reply</span><b>${waiting}</b><span>conversations</span></button><button class="tile" data-a="go" data-r="network">${ib('people','c2',1)}<span>My mentees</span><b>${mine.length}</b><span>assigned by staff</span></button><button class="tile" data-a="go" data-r="resources">${ib('book','c3',1)}<span>Guides to share</span><b>${resFor(t.m,'mentee').filter(r=>r.cat==='guides').length}</b><span>this month</span></button></div>
+ <section class="sec">${hd('people','My mentees')}<div class="card list">${mine.map(p=>`<div class="li" style="cursor:default">${av(p)}<span class="sp"><b>${esc(p.display)}</b><br><span class="muted small">${p.vis.interests==='network'&&p.interests.length?esc(p.interests.join(' · ')):'Interests not shared'}</span></span></div>`).join('')}</div></section>
+ <section class="sec">${hd('mega','Updates')}${updatesList(3)}</section>`;
+}
+
+// ---------- Messages ----------
+function others(t,me){return t.people.filter(x=>x!==me).map(x=>person(S.data,x))}
+function audienceFor(t,me){const o=others(t,me).map(p=>p.display);return (o.length?'you, '+o.join(', ')+' and program staff':'you and program staff')}
+function messages(){
+ const me=actorId(S),r=roleOf(S);
+ if(!S.flags.messaging)return `<h1>Messages</h1><div class="alert warn sec">${I('lock')}<div>Messaging is turned off for this program.</div></div>`;
+ const list=S.data.threads.filter(t=>t.people.includes(me)).sort((a,b)=>(b.msgs.at(-1)?.at||'').localeCompare(a.msgs.at(-1)?.at||''));
+ const cur=list.find(t=>t.id===S.ui.thread);
+ if(cur){cur.read=cur.read||{};cur.read[me]=true}
+ const kindTag=t=>({help:'Help request',peer:'Peer',mentor:'Mentor'}[t.kind]);
+ return `<div class="row"><h1 class="sp">Messages</h1>${r==='mentee'?`<button class="btn pri" data-a="askHelp">${I('plus')} Ask for help</button>`:''}</div>
+ <div class="thread sec ${cur?'open':''}"><div class="tl card list" style="padding:6px">${list.length?list.map(t=>{const o=others(t,me),last=t.msgs.at(-1);return `<button class="li" data-a="thread" data-id="${t.id}" style="${t.id===S.ui.thread?'background:var(--accsoft)':''}">${o[0]?av(o[0]):av({display:'Staff',color:'#666'})}<span class="sp"><b>${esc(o.map(p=>p.display).join(', ')||'Waiting for a mentor')}</b><br><span class="muted small">${esc(t.topic)} · ${esc((last?.text||'').slice(0,42))}</span><br><span class="tag">${kindTag(t)}</span>${t.paused?' <span class="tag warn">Paused</span>':''}${t.blocked.length?' <span class="tag bad">Blocked</span>':''}${t.status==='match'?' <span class="tag warn">Waiting for match</span>':''}</span></button>`}).join(''):`<div class="empty">No conversations yet.</div>`}</div>
+ <div class="tv">${cur?threadView(cur,me,r):`<div class="empty" style="height:100%;display:grid;place-items:center">Pick a conversation.</div>`}</div></div>`;
+}
+function threadView(t,me,r){
+ const o=others(t,me);const iBlocked=t.blocked.includes(me);const blockedByOther=t.blocked.some(x=>x!==me);
+ const canSend=!t.paused&&!t.blocked.length&&t.status!=='match';
+ const reason=t.status==='match'?'Staff will match you with a mentor first.':t.paused?'Messages are paused while staff review a report.':t.blocked.length?(iBlocked?'You blocked contact here. Unblock to send messages.':'This person blocked contact. You can’t send messages here.'):'';
+ return `<div class="card" style="display:flex;flex-direction:column;gap:12px">
+ <div class="row"><button class="btn ghost sm" data-a="thread" data-id="" aria-label="Back to conversations">${I('left')}</button><div class="sp"><h2>${esc(o.map(p=>p.display).join(', ')||'Help request')}</h2><span class="muted small">${esc(t.topic)}</span></div>
+ ${S.flags.safety&&r==='mentee'?`<button class="btn sm" data-a="${iBlocked?'unblock':'block'}" data-id="${t.id}">${I('block')}${iBlocked?'Unblock':'Block'}</button>${t.report?'':`<button class="btn sm" data-a="report" data-id="${t.id}">${I('flag')}Report</button>`}`:''}</div>
+ ${aud(audienceFor(t,me))}
+ ${t.report?`<div class="alert ${t.report.status==='open'?'warn':''}">${I('flag')}<div><b>${t.report.status==='open'?'Reported · waiting for staff':'Reported · reviewed by staff'}</b><br><span class="small">${esc(t.report.reason)}${t.blocked.length?' · block stays in place':''}</span></div></div>`:''}
+ <div class="msgs" id="msgs">${t.msgs.map(m=>m.sys?`<div class="sys">${esc(m.text)} · ${fmtT(m.at)}</div>`:msgBubble(m,me)).join('')}</div>
+ ${canSend?`<form data-form="send" data-id="${t.id}" class="row" style="align-items:flex-end"><div class="sp"><label for="msgText" class="note" style="margin:0 0 4px">Message</label><textarea id="msgText" name="text" rows="2" style="min-height:52px" placeholder="Write a message" required></textarea></div>${r==='mentor'?`<button type="button" class="btn" data-a="shareGuide" data-id="${t.id}">${I('clip')}Share a guide</button>`:''}<button class="btn pri" type="submit">${I('send')}Send</button></form>`:`<div class="alert">${I('lock')}<div>${esc(reason)}</div></div>`}
+ ${S.sys.showIds?`<span class="note">id ${t.id}</span>`:''}</div>`;
+}
+function msgBubble(m,me){const p=person(S.data,m.from);const r=m.attach&&RESOURCES.find(x=>x.id===m.attach);
+ return `<div class="m ${m.from===me?'me':''}"><div>${esc(m.text)}</div>${r?`<div class="att"><div class="row"><span class="kind">${I('book')}</span><b class="sp">${esc(r.title)}</b>${ex}</div><div class="row" style="margin-top:8px"><button class="btn sm" data-a="openGuide" data-id="${r.id}">${I('eye')}Open</button><button class="btn sm" data-a="dlGuide" data-id="${r.id}">${I('down')}Download</button></div></div>`:''}<small>${esc(m.from===me?'You':p?.display||'')} · ${fmtT(m.at)}</small></div>`}
+
+// ---------- Resources ----------
+function resources(){
+ const r=roleOf(S),m=monthOf(now(S)),audk=r==='family'?'family':r==='staff'?null:'mentee';
+ const items=resFor(m,audk),cat=S.ui.resCat,me=actorId(S),saved=S.data.saved[me]||[];
+ const shown=cat==='all'?items:cat==='saved'?RESOURCES.filter(x=>saved.includes(x.id)):items.filter(x=>x.cat===cat);
+ const cats=r==='family'?CATS.filter(c=>['guides','community'].includes(c[0])):CATS;
+ const empty=cat!=='all'&&cat!=='saved'?`<div class="empty"><b>No ${CATS.find(c=>c[0]===cat)[1].toLowerCase()} in ${MONTHS[m-1]}.</b><br>${nextMonthWith(cat,m)?'Next ones open in '+nextMonthWith(cat,m)+'.':''}</div>`:`<div class="empty">${cat==='saved'?'Nothing saved yet. Tap any item to save it.':'Nothing here this month.'}</div>`;
+ return `<div class="row"><h1 class="sp">${r==='family'?'Family support':'Resources'}</h1><span class="tag">${MONTHS[m-1]} ${yearOf(now(S))}</span></div>
+ <p class="muted">What’s open this month. All items are examples for review.</p>
+ <div class="chips sec" style="margin-top:14px"><button class="chip ${cat==='all'?'on':''}" data-a="cat" data-c="all">All · ${items.length}</button>${cats.map(([k,l])=>`<button class="chip ${cat===k?'on':''}" data-a="cat" data-c="${k}">${l} · ${items.filter(x=>x.cat===k).length}</button>`).join('')}${r!=='staff'?`<button class="chip ${cat==='saved'?'on':''}" data-a="cat" data-c="saved">Saved · ${saved.length}</button>`:''}</div>
+ <div class="feat sec" style="margin-top:16px">${shown.length?shown.map(resCard).join(''):''}</div>${shown.length?'':empty}`;
+}
+function resModal(id){
+ const r=RESOURCES.find(x=>x.id===id),me=actorId(S),role=roleOf(S),saved=(S.data.saved[me]||[]).includes(id);
+ const canSave=S.flags.saving&&role!=='staff'&&role!=='partner';
+ modal(`${mh(esc(r.title),esc(r.org))}<div class="row" style="margin-bottom:10px"><span class="tag">${CATS.find(c=>c[0]===r.cat)[1]}</span>${ex}<span class="tag">${r.months?'Open in '+r.months.map(x=>MON[x-1]).join(', '):'Open all year'}</span></div>${r.doc?`<div class="doc">${esc(r.doc)}</div>`:''}
+ <div class="mf">${role==='mentor'&&r.cat==='guides'?`<button class="btn" data-a="shareFrom" data-id="${id}">${I('send')}Share in a conversation</button>`:''}${r.doc&&r.cat==='guides'?`<button class="btn" data-a="dlGuide" data-id="${id}">${I('down')}Download</button>`:''}${canSave?(saved?`<button class="btn" data-a="unsave" data-id="${id}">Remove from saved</button><button class="btn pri" data-a="save" data-id="${id}" id="saveBtn">${I('check')}Saved</button>`:`<button class="btn pri" data-a="save" data-id="${id}" id="saveBtn">${I('bookmark')}Save</button>`):''}</div>`);
+}
+function guideModal(id){const r=RESOURCES.find(x=>x.id===id);modal(`${mh(esc(r.title),esc(r.org)+' · example guide')}<div class="doc" id="guideText">${esc(r.doc)}</div><div class="mf"><button class="btn" data-a="copyGuide" data-id="${id}">${I('copy')}Copy text</button><button class="btn pri" data-a="dlGuide" data-id="${id}">${I('down')}Download</button></div>`)}
+
+// ---------- Network ----------
+function network(){
+ const me=actorId(S),mp=person(S.data,me),f=S.ui.netFilter,r=roleOf(S);
+ const shared=p=>p.vis&&p.vis.interests==='network'?p.interests:[];
+ const peers=S.data.people.filter(p=>p.role==='mentee'&&p.active&&p.id!==me&&(!f.length||shared(p).some(i=>f.includes(i))));
+ const mentors=S.data.people.filter(p=>p.role==='mentor'&&p.approved&&p.id!==me&&(!f.length||p.interests.some(i=>f.includes(i))));
+ const conn=id=>S.data.connections.find(c=>(c.from===me&&c.to===id)||(c.to===me&&c.from===id));
+ const incoming=S.data.connections.filter(c=>c.to===me&&c.status==='requested');
+ const order=[...new Set([...(mp.interests||[]),...INTERESTS])];
+ const pc=p=>{const c=conn(p.id);return `<div class="card row" style="gap:12px">${av(p)}<div class="sp"><b>${esc(p.display)}</b><div class="chips" style="margin-top:6px">${shared(p).length?shared(p).map(i=>`<span class="tag">${esc(i)}</span>`).join(''):'<span class="muted small">Interests not shared</span>'}</div></div>${r==='mentee'&&S.flags.peers?(c?(c.status==='accepted'?`<span class="tag ok">${I('check')}Connected</span>`:`<span class="tag warn">Requested</span>`):`<button class="btn sm" data-a="connect" data-id="${p.id}">${I('plus')}Connect</button>`):''}</div>`};
+ return `<h1>Network</h1><p class="muted">Only what people choose to share shows here. Private details stay with program staff.</p>
+ ${incoming.length?`<section class="sec">${hd('plus','Connection requests','','c2')}${incoming.map(c=>{const p=person(S.data,c.from);return `<div class="card row">${av(p)}<b class="sp">${esc(p.display)}</b><button class="btn pri sm" data-a="accept" data-id="${c.id}">Accept</button></div>`}).join('')}</section>`:''}
+ <div class="sec" style="max-width:440px"><label>Filter by interest</label>${msel('netF',order,f,'All interests')}</div>
+ <section class="sec">${hd('shield','Program mentors · '+mentors.length,'','c1')}<div class="grid g2">${mentors.map(p=>`<div class="card row" style="gap:12px">${av(p)}<div class="sp"><b>${esc(p.display)}</b><br><span class="muted small">${esc(p.focus)}</span><span class="tag ok" style="margin-left:6px">Approved</span></div>${r==='mentee'?`<button class="btn sm" data-a="askHelp" data-m="${p.id}">Ask for help</button>`:''}</div>`).join('')||'<div class="empty">No mentors match.</div>'}</div></section>
+ <section class="sec">${hd('people','Peers · '+peers.length,'','c2')}<div class="grid g2">${peers.map(pc).join('')||'<div class="empty">No peers match these interests.</div>'}</div>${S.flags.peers?'':'<p class="note">Peer connections are turned off.</p>'}</section>`;
+}
+
+// ---------- Profile ----------
+function profile(){
+ const me=person(S.data,actorId(S)),r=roleOf(S);
+ if(r==='mentor')return `<h1>Profile</h1><div class="card sec row">${av(me,56)}<div><h2>${esc(me.display)}</h2><p class="muted">${esc(me.focus)} · ${esc(me.city)}</p><span class="tag ok">Approved mentor</span> ${ex}</div></div>`;
+ if(r==='family'){const y=me.youth.map(id=>person(S.data,id));return `<h1>Profile</h1><div class="card sec row">${av(me,56)}<div><h2>${esc(me.display)}</h2><p class="muted">${esc(me.city)}</p>${ex}</div></div><section class="sec"><h2>Linked youth</h2>${y.map(p=>`<div class="card row">${av(p)}<b>${esc(p.display)}</b></div>`).join('')}<p class="note">Staff link families to youth. Youth choose what families see.</p></section>`}
+ const saved=(S.data.saved[me.id]||[]).map(id=>RESOURCES.find(x=>x.id===id)).filter(Boolean);
+ const ms=S.data.milestones.filter(x=>x.by===me.id),notes=S.data.submissions.filter(x=>x.by===me.id);
+ return `<h1>Profile</h1><form class="card sec" data-form="profile"><div class="row">${av(me,56)}<div class="sp"><h2>${esc(me.display)}</h2><span class="muted small">Joined ${fmt(me.created)}</span></div>${me.selfMade?'<span class="tag">Made by you</span>':ex}</div>
+ <div class="grid g2"><div><label for="pfName">Display name</label><input id="pfName" name="display" value="${esc(me.display)}" required maxlength="40"></div><div><label for="pfCity">City</label><select id="pfCity" name="city">${['Hartford','East Hartford','Other'].map(c=>`<option ${c===me.city?'selected':''}>${c}</option>`).join('')}</select></div></div>
+ <label>Interests</label>${msel('pfInts',INTERESTS,me.interests,'Pick your interests')}
+ <div class="row" style="margin-top:8px"><span class="note">Who sees interests</span><span class="seg" data-seg="visInt">${[['network','Network'],['private','Private']].map(([k,l])=>`<button type="button" class="${me.vis.interests===k?'on':''}" data-a="seg" data-v="${k}">${l}</button>`).join('')}</span></div>
+ <label for="pfGoal">My goal</label><input id="pfGoal" name="goal" value="${esc(me.goal)}" placeholder="Something you want to reach this year" maxlength="80">
+ <div class="row" style="margin-top:8px"><span class="note">Who sees your goal</span><span class="seg" data-seg="visGoal">${[['private','Private'],['network','Network']].map(([k,l])=>`<button type="button" class="${me.vis.goal===k?'on':''}" data-a="seg" data-v="${k}">${l}</button>`).join('')}</span></div>
+ <div class="mf" style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn pri" type="submit">${I('check')}Save profile</button></div></form>
+ <section class="sec">${hd('star','Milestones',`<button class="btn sm" data-a="cta" data-act="milestone">${I('plus')}Add</button>`,'c3')}<div class="grid">${ms.length?ms.map(x=>`<div class="card row">${ib('star','c3',1)}<div class="sp"><b>${esc(x.text)}</b><br><span class="note">${fmt(x.at)} · ${VIS[x.vis]}</span></div></div>`).join(''):`<div class="empty">${ib('star','c3')}No milestones yet.</div>`}</div></section>
+ ${notes.length?`<section class="sec">${hd('heart','My notes and ideas','','c4')}<div class="grid">${notes.map(x=>`<div class="card"><span class="tag">${esc(x.label)}</span> <span class="note">${fmtT(x.at)} · ${VIS[x.vis]}</span><p>${esc(x.text)}</p></div>`).join('')}</div></section>`:''}
+ <section class="sec">${hd('bookmark','Saved')}<div class="feat">${saved.length?saved.map(resCard).join(''):'<div class="empty">Nothing saved yet.</div>'}</div></section>`;
+}
+
+// ---------- Family ----------
+function familyHome(){
+ const t=themeNow(),me=person(S.data,actorId(S)),y=person(S.data,me.youth[0]);
+ const mine=S.data.familyRequests.filter(r=>r.family===me.id).slice(0,3);
+ const shared=S.data.milestones.filter(x=>x.by===y.id&&['family','network'].includes(x.vis));
+ return `${hero(t,false)}
+ <div class="grid g2 sec" style="margin-top:18px"><section class="card"><div class="row">${av(y)}<div class="sp"><b>${esc(y.display)}</b><br><span class="muted small">Linked youth</span></div></div><h3 style="margin-top:12px">Shared with family</h3>${shared.length?shared.map(x=>`<p>${I('star')} ${esc(x.text)}</p>`).join(''):`<p class="muted small">${esc(y.display.split(' ')[0])} hasn’t shared milestones with family yet.</p>`}</section>
+ <section class="card"><div class="row">${ib('car','c3')}<h3>Need something?</h3></div><p class="muted">Ask staff for a ride, supplies or tutoring.</p>${S.flags.familyReq?`<button class="btn pri" data-a="famReq">${I('plus')}Request help</button>`:'<p class="note">Family requests are turned off.</p>'}</section></div>
+ <section class="sec">${hd('inbox','My requests')}${reqList(mine)}</section>
+ <section class="sec">${hd('mega','Updates')}${updatesList(3)}</section>`;
+}
+function reqList(list){return list.length?`<div class="grid">${list.map(r=>`<div class="card"><div class="row">${ib(r.type==='Transportation'?'car':r.type==='Tutoring'?'book':'gift','c3',1)}<b class="sp">${esc(r.type)} · ${fmt(r.when,{month:'short',day:'numeric'})}</b><span class="tag ${r.status==='open'?'warn':'ok'}">${r.status==='open'?'Open · waiting for staff':'Acknowledged'}</span></div><p class="muted small">${esc(r.area)} · ${esc(r.note)}</p>${r.response?`<div class="alert" style="margin-top:8px">${I('chat')}<div><b>Staff reply</b><br>${esc(r.response)}</div></div>`:''}</div>`).join('')}</div>`:`<div class="empty">${ib('inbox')}No requests yet.</div>`}
+function familyRequests(){const me=actorId(S);return `<div class="row"><h1 class="sp">Requests</h1>${S.flags.familyReq?`<button class="btn pri" data-a="famReq">${I('plus')}New request</button>`:''}</div><p class="muted">Only you and program staff see these.</p><div class="sec">${reqList(S.data.familyRequests.filter(r=>r.family===me))}</div>`}
+
+// ---------- Partner: session roster and attendance only ----------
+function roster(){
+ const w=S.data.workshops[0],draft=S.ui.att||(S.ui.att={});
+ const val=id=>draft[id]||w.att[id]||'unknown';
+ const vals=w.regs.map(val),c=k=>vals.filter(v=>v===k).length,n=w.regs.length;
+ const changes=Object.keys(draft).filter(k=>draft[k]!==(w.att[k]||'unknown')).length;
+ const can=S.flags.attendanceEdit;
+ return `<h1>Session roster</h1><div class="card sec"><div class="row" style="flex-wrap:nowrap">${ib('cal','c0')}<h2>${esc(w.title)}</h2></div><p class="muted">${fmt(w.date,{weekday:'long',month:'long',day:'numeric'})} · ${esc(w.place)}</p>
+ <div class="row" style="margin-top:12px"><b id="rosterCount" style="font-size:1.6rem">${c('present')} of ${n} present</b><span class="muted">${Math.round(c('present')/n*100)}%</span></div>
+ <div class="bar" style="margin-top:8px;height:16px"><i style="width:${c('present')/n*100}%;background:var(--ok)"></i><i style="width:${c('absent')/n*100}%;background:var(--bad)"></i><i style="width:${c('unknown')/n*100}%;background:var(--warn)"></i></div>
+ <div class="row small" style="margin-top:8px"><span><span class="dot" style="background:var(--ok)"></span> Present ${c('present')}</span><span><span class="dot" style="background:var(--bad)"></span> Absent ${c('absent')}</span><span><span class="dot" style="background:var(--warn)"></span> Not marked ${c('unknown')}</span></div></div>
+ ${can?'':`<div class="alert warn sec">${I('lock')}<div>Attendance editing is turned off.</div></div>`}
+ <div class="card list roster sec">${w.regs.map(id=>{const p=person(S.data,id),v=val(id);return `<div class="li">${av(p.color?p:{...p,color:'#6b7280'})}<b class="sp">${esc(p.display)}</b><span class="seg" role="group" aria-label="Attendance for ${esc(p.display)}">${[['present','Present'],['absent','Absent'],['unknown','Not marked']].map(([k,l])=>`<button class="${v===k?'on':''}" data-a="att" data-id="${id}" data-v="${k}" ${can?'':'disabled'}>${l}</button>`).join('')}</span></div>`}).join('')}</div>
+ <div class="row sec savebar"><span class="sp muted" id="unsaved">${changes?changes+' not saved yet':w.savedAt?'Saved '+fmtT(w.savedAt):'No changes'}</span><button class="btn" data-a="attUndo" ${changes?'':'disabled'}>Undo</button><button class="btn pri" data-a="attSave" id="attSave" ${can?'':'disabled'}>${I('check')}Save attendance</button></div>
+ <p class="note">Partners see this roster and attendance only.</p>`;
+}
+
+// ---------- Staff ----------
+function dashboard(){
+ const s=stats(S),d=now(S);
+ const tiles=[['active','Active mentees','program enrollment',s.active],['regs','Workshop registrations','event registration',s.regs],['present','Present at last workshop',`of ${s.regs} · ${s.pct}%`,s.present],['family','Open family requests','waiting for staff',s.openFamily],['flagged','Flagged conversations','waiting for staff',s.flagged],['match','Help requests to match','waiting for staff',s.needMatch]];
+ const max=Math.max(1,...Object.values(s.bySrc));
+ return `<div class="row"><h1 class="sp">Program today</h1><span class="tag">${fmt(d)}</span></div>
+ <p class="muted" id="headline">${s.active} active mentees · ${s.present} of ${s.regs} at the last workshop · ${s.openFamily} family request${s.openFamily===1?'':'s'} and ${s.flagged} flagged conversation${s.flagged===1?'':'s'} waiting.</p>
+ <div class="tiles t3 sec" style="margin-top:14px">${tiles.map(([k,l,sub,v])=>`<button class="tile" data-a="tile" data-k="${k}" id="tile-${k}">${ib(...({active:['people','c2'],regs:['cal','c0'],present:['check','ok'],family:['home',v?'warn':'ok'],flagged:['flag',v?'bad':'ok'],match:['chat',v?'warn':'ok']}[k]),1)}<span>${l}</span><b>${v}</b><span>${sub}</span></button>`).join('')}</div>
+ <div class="grid g2 sec"><section class="card">${hd('check','Last workshop attendance','','ok')}<p class="muted small">${esc(S.data.workshops[0].title)} · ${fmt(S.data.workshops[0].date)}</p>
+ <div class="bar" style="height:22px;margin-top:12px">${[['present','var(--ok)'],['absent','var(--bad)'],['unknown','var(--warn)']].map(([k,c])=>`<i title="${k}: ${s[k]}" style="width:${s[k]/s.regs*100}%;background:${c}"></i>`).join('')}</div>
+ <div class="row small" style="margin-top:10px"><span><span class="dot" style="background:var(--ok)"></span> Present ${s.present}</span><span><span class="dot" style="background:var(--bad)"></span> Absent ${s.absent}</span><span><span class="dot" style="background:var(--warn)"></span> Not marked ${s.unknown}</span></div>
+ <p class="note" style="margin-top:8px">${s.regMentees} of ${s.regs} registrants are enrolled mentees. Registrations and enrollment are counted apart.</p></section>
+ <section class="card">${hd('mega','Updates by source','','c0')}<p class="muted small">Last 30 days · ${s.recentCount} total</p>${Object.entries(s.bySrc).map(([k,v])=>`<div class="hbar"><span>${SRC[k]}</span><div class="bar"><i style="width:${v/max*100}%" title="${SRC[k]}: ${v}"></i></div><b>${v}</b></div>`).join('')}</section></div>
+ <section class="card sec">${hd('flag','Missing data','','warn')}<p class="muted small">Counted apart from the totals above.</p><div class="list" style="margin-top:8px">${[['Attendance not marked',s.unknown],['Profiles with no goal',s.noGoal],['Profiles with no interests',s.noInterests],['Family requests waiting over 2 days',s.oldFamily]].map(([l,v])=>`<div class="row" style="padding:10px 0"><span class="sp">${l}</span><span class="tag ${v?'warn':'ok'}">${v?v+' missing':'None'}</span></div>`).join('')}</div></section>
+ ${S.flags.exportTotals?`<div class="row sec"><button class="btn" data-a="export">${I('down')}Totals export (proposed)</button><span class="note">A sample of what staff could pull for reports. For review with TMP.</span></div>`:''}`;
+}
+function totalsCSV(){const s=stats(S),d=now(S);return ['measure,value,date','active_mentees,'+s.active+','+d,'workshop_registrations,'+s.regs+','+d,'workshop_present,'+s.present+','+d,'workshop_absent,'+s.absent+','+d,'workshop_not_marked,'+s.unknown+','+d,'attendance_rate_pct,'+s.pct+','+d,'open_family_requests,'+s.openFamily+','+d,'flagged_conversations,'+s.flagged+','+d,'help_requests_to_match,'+s.needMatch+','+d,'updates_staff_30d,'+s.bySrc.staff+','+d,'updates_mentor_30d,'+s.bySrc.mentor+','+d,'updates_partner_30d,'+s.bySrc.partner+','+d].join('\n')}
+
+function queue(){
+ const D=S.data,rep=D.threads.filter(t=>t.report),fam=D.familyRequests,match=D.threads.filter(t=>t.status==='match');
+ const mentors=D.people.filter(p=>p.role==='mentor'&&p.approved);
+ const subs=D.submissions.filter(x=>x.vis!=='self');
+ return `<h1>Queue</h1><p class="muted">Reports, family requests and help requests that need staff.</p>
+ <section class="sec">${hd('flag','Reported conversations · '+rep.filter(t=>t.report.status==='open').length+' waiting','','bad')}<div class="grid">${rep.length?rep.map(t=>{const by=person(D,t.report.by);return `<div class="card"><div class="row"><b class="sp">${esc(t.topic)} · ${esc(t.people.map(x=>person(D,x).display).join(' and '))}</b><span class="tag ${t.report.status==='open'?'warn':'ok'}">${t.report.status==='open'?'Waiting':'Acknowledged'}</span></div><p class="small">Reported by ${esc(by.display)} · ${esc(t.report.reason)}${t.report.note?' · “'+esc(t.report.note)+'”':''}</p><p class="small muted">${t.blocked.length?'Block in place':'No block'} · messages paused</p><div class="row" style="margin-top:8px"><button class="btn sm" data-a="viewThread" data-id="${t.id}">${I('eye')}Read conversation</button>${t.report.status==='open'?`<button class="btn pri sm" data-a="ackReport" data-id="${t.id}">${I('check')}Acknowledge</button>`:''}</div></div>`}).join(''):'<div class="empty">No reports.</div>'}</div></section>
+ <section class="sec">${hd('home','Family requests · '+fam.filter(r=>r.status==='open').length+' open','','c3')}<div class="grid">${fam.map(r=>`<div class="card"><div class="row"><b class="sp">${esc(r.type)} · ${esc(person(D,r.family).display)}</b><span class="tag ${r.status==='open'?'warn':'ok'}">${r.status==='open'?'Open':'Acknowledged'}</span></div><p class="small muted">For ${esc(person(D,r.youth).display)} · ${fmt(r.when,{month:'short',day:'numeric'})} · ${esc(r.area)} · asked ${fmt(r.at,{month:'short',day:'numeric'})}</p><p class="small">${esc(r.note)}</p>${r.status==='open'?`<form data-form="ackFam" data-id="${r.id}" class="row" style="margin-top:8px;align-items:flex-end"><div class="sp"><label for="resp-${r.id}" class="note" style="margin:0 0 4px">Reply to the family</label><input id="resp-${r.id}" name="resp" value="Got it. We’ll confirm the details by phone." required></div><button class="btn pri" type="submit">${I('check')}Acknowledge</button></form>`:`<p class="small"><b>Reply:</b> ${esc(r.response)}</p>`}</div>`).join('')||'<div class="empty">No family requests.</div>'}</div></section>
+ <section class="sec">${hd('chat','Help requests to match · '+match.length,'','c1')}<div class="grid">${match.length?match.map(t=>`<div class="card"><b>${esc(person(D,t.people[0]).display)} · ${esc(t.topic)}</b><p class="small">${esc(t.msgs[0].text)}</p><div class="row"><select id="match-${t.id}" aria-label="Mentor">${mentors.map(m=>`<option value="${m.id}">${esc(m.display)} · ${esc(m.focus)}</option>`).join('')}</select><button class="btn pri sm" data-a="match" data-id="${t.id}">Match</button></div></div>`).join(''):`<div class="empty">None. ${S.flags.helpRoute==='any'?'Youth can reach any approved mentor right now.':''}</div>`}</div></section>
+ <section class="sec">${hd('spark','Ideas and forms for review · '+subs.length,'','c2')}<div class="grid">${subs.length?subs.map(x=>`<div class="card"><span class="tag">${esc(x.label)}</span> <span class="note">${esc(person(D,x.by)?.display||'')} · ${fmtT(x.at)}</span><p>${esc(x.text)}</p></div>`).join(''):'<div class="empty">Nothing to review.</div>'}</div></section>`;
+}
+function people(){
+ const D=S.data,ys=D.people.filter(p=>p.role==='mentee'),ms=D.people.filter(p=>p.role==='mentor');
+ return `<div class="row"><h1 class="sp">People</h1><button class="btn pri" data-a="newProfile">${I('plus')}Add a profile</button></div>
+ <div class="tiles sec" style="margin-top:14px"><div class="tile">${ib('people','c2',1)}<span>Active mentees</span><b id="peopleActive">${ys.filter(p=>p.active).length}</b><span>program enrollment</span></div><div class="tile">${ib('shield','c1',1)}<span>Approved mentors</span><b>${ms.length}</b><span>can message youth</span></div><div class="tile">${ib('home','c3',1)}<span>Families linked</span><b>${D.people.filter(p=>p.role==='family').length}</b><span>sample</span></div></div>
+ <section class="sec card list">${ys.map(p=>`<div class="row" style="padding:10px 0">${av(p)}<div class="sp"><b>${esc(p.name)}</b> <span class="muted small">· ${esc(p.city)}</span><br><span class="small muted">${p.interests.length?esc(p.interests.join(' · ')):'No interests'} · ${p.goal?'goal set':'no goal'}</span></div>${p.selfMade?'<span class="tag">New</span>':''}<span class="tag ok">Active</span></div>`).join('')}</section>`;
+}
+function themes(){
+ const cur=monthOf(now(S)),sel=S.ui.themeSel||cur,t={...THEMES[sel-1],year:sel<cur?yearOf(now(S))+1:yearOf(now(S))},dr=S.data.drafts[sel];
+ if(!S.flags.themeEditor)return `<h1>Themes</h1><div class="alert warn sec">${I('lock')}<div>The theme editor is turned off.</div></div>`;
+ return `<h1>Themes</h1><p class="muted">Twelve monthly themes. Preview any month. Drafts are not published.</p>
+ <div class="months sec" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));margin-top:14px">${THEMES.map(x=>`<button class="${x.m===sel?'on':''}" data-a="themeSel" data-m="${x.m}"><i style="background:${x.acc}"></i>${MON[x.m-1]}${x.m===cur?' · live':''}<br><span class="muted">${esc(x.title)}</span></button>`).join('')}</div>
+ <div class="sec" style="--acc:${t.acc};--acc2:${t.acc2}"><div class="row" style="margin-bottom:10px"><span class="tag ${sel===cur?'ok':'warn'}">${sel===cur?'Live now':'Preview only · not published'}</span></div>${hero(t,false)}</div>
+ <form class="card sec" data-form="draft" data-m="${sel}"><label for="draftText">Featured note for ${MONTHS[sel-1]} (draft)</label><textarea id="draftText" name="text" placeholder="A short note staff want at the top of this month">${esc(dr?.text||'')}</textarea><div class="row" style="margin-top:10px"><span class="note sp">${dr?'Draft saved '+fmtT(dr.at)+' · not published':'No draft yet'}</span><button class="btn" type="button" disabled title="Publishing is off in this round">Publish</button><button class="btn pri" type="submit">Save draft</button></div></form>`;
+}
+
+// ---------- Actions from taps ----------
+const go=r=>{S.ui.route[actorId(S)]=r;S.ui.thread=r==='messages'?S.ui.thread:null;render();window.scrollTo(0,0);const m=$('#main');m&&m.focus?.()};
+const H={
+ scrim(e,ev){if(ev.target===e)closeModal()},
+ close(){closeModal()},
+ signin(e){if(e.dataset.id==='dev'&&G.on&&!G.exec)return;$('#toasts').innerHTML='';S.session.user=e.dataset.id;S.session.viewAs=e.dataset.id==='dev'?(S.session.viewAs||'y1'):null;S.ui.thread=null;if(e.dataset.id==='dev'){audit(S,'Signed in as developer');if(innerWidth>1000)S.ui.dev.open=true}render()},
+ signout(){$('#toasts').innerHTML='';if(isDev(S))audit(S,'Signed out');S.session.user=null;S.ui.dev.open=false;S.ui.thread=null;render()},
+ gIn:()=>gActs.gIn(),gOut:()=>gActs.gOut(),
+ go(e){go(e.dataset.r)},
+ today(){S.clock.preview=null;audit(S,'Returned to today');render();toast('Back to today: '+fmt(realToday()))},
+ cta(e){CTA[e.dataset.act]?.()},
+ res(e){resModal(e.dataset.id)},
+ save(e){const id=e.dataset.id;Act.save(S,actorId(S),id);persist();render();resModal(id);toast('Saved · '+(S.data.saved[actorId(S)]||[]).length+' item'+((S.data.saved[actorId(S)]||[]).length===1?'':'s')+' in your list')},
+ unsave(e){Act.unsave(S,actorId(S),e.dataset.id);render();closeModal();toast('Removed from saved')},
+ cat(e){S.ui.resCat=e.dataset.c;render()},
+ openGuide(e){guideModal(e.dataset.id)},
+ async dlGuide(e){const r=RESOURCES.find(x=>x.id===e.dataset.id);const ok=await saveFile(r.title.replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-').toLowerCase()+'.txt',r.doc);toast(ok?'Download started · '+r.title:'Download blocked here. Use Copy text.')},
+ copyGuide(e){copyText(RESOURCES.find(x=>x.id===e.dataset.id).doc)},
+ thread(e){S.ui.thread=e.dataset.id||null;render();const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight},
+ askHelp(e){helpModal(e.dataset.m)},
+ block(e){Act.block(S,e.dataset.id,actorId(S));render();toast('Contact blocked')},
+ unblock(e){Act.unblock(S,e.dataset.id,actorId(S));render()},
+ report(e){reportModal(e.dataset.id)},
+ shareGuide(e){shareModal(e.dataset.id)},
+ shareFrom(e){const me=actorId(S),ts=S.data.threads.filter(t=>t.people.includes(me)&&!t.paused&&!t.blocked.length);modal(`${mh('Share in a conversation')}<div class="list">${ts.map(t=>`<button class="li" data-a="shareTo" data-t="${t.id}" data-id="${e.dataset.id}">${av(others(t,me)[0])}<span class="sp"><b>${esc(others(t,me).map(p=>p.display).join(', '))}</b><br><span class="muted small">${esc(t.topic)}</span></span></button>`).join('')||'<div class="empty">No open conversations.</div>'}</div>`)},
+ async shareTo(e){const t=e.dataset.t,r=RESOURCES.find(x=>x.id===e.dataset.id);closeModal();await sim(null,()=>Act.send(S,t,actorId(S),'Here’s a guide for you: '+r.title,r.id),'Guide shared');S.ui.route[actorId(S)]='messages';S.ui.thread=t;render()},
+ connect(e){Act.connect(S,actorId(S),e.dataset.id);render();toast('Connection requested · simulated, nothing sent')},
+ accept(e){Act.accept(S,e.dataset.id);render()},
+ filt(e){const i=e.dataset.i,f=S.ui.netFilter;S.ui.netFilter=!i?[]:f.includes(i)?f.filter(x=>x!==i):[...f,i];render()},
+ pfInt(e){e.classList.toggle('on')},
+ seg(e){e.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===e))},
+ famReq(){famModal()},
+ att(e){if(!S.flags.attendanceEdit)return;S.ui.att[e.dataset.id]=e.dataset.v;render()},
+ attUndo(){S.ui.att={};render()},
+ attSave(){const w=S.data.workshops[0];Act.saveAttendance(S,w.id,S.ui.att||{},actorId(S));S.ui.att={};render();const s=stats(S);toast(`Attendance saved · ${s.present} of ${s.regs} present`)},
+ tile(e){const D={active:['Active mentees','Youth profiles marked active in the program. This is program enrollment, counted apart from event registration. Each person counts once.'],regs:['Workshop registrations','People registered for the last workshop, including guests who are not enrolled. This is event registration.'],present:['Present at last workshop','Registrants a partner or staff marked present. “Not marked” is counted as missing data, not as absent.'],family:['Open family requests','Requests from families that staff have not acknowledged yet.'],flagged:['Flagged conversations','Conversations a youth reported. Messages stay paused while staff review.'],match:['Help requests to match','Requests waiting for staff to pick a mentor. Only used when the program matches youth first.']}[e.dataset.k];modal(`${mh(D[0])}<p>${D[1]}</p><p class="note">Proposed definition for review with TMP.</p>`)},
+ export(){const c=totalsCSV();modal(`${mh('Totals export (proposed)','A sample of the totals staff could pull. Counts come from the sample data on '+fmt(now(S))+'.')}<pre class="doc" id="csv" style="overflow:auto">${esc(c)}</pre><div class="mf"><button class="btn" data-a="copyCsv">${I('copy')}Copy</button><button class="btn pri" data-a="dlCsv">${I('down')}Download .csv</button></div>`)},
+ copyCsv(){copyText(totalsCSV())},
+ async dlCsv(){const ok=await saveFile('tmp-totals-'+now(S)+'.csv',totalsCSV());toast(ok?'Download started':'Download blocked here. Use Copy.')},
+ ackReport(e){Act.ackReport(S,e.dataset.id,actorId(S));render();toast('Report acknowledged · block stays in place')},
+ viewThread(e){const t=S.data.threads.find(x=>x.id===e.dataset.id);modal(`${mh(esc(t.topic),'Staff view · read only')}<div class="msgs">${t.msgs.map(m=>m.sys?`<div class="sys">${esc(m.text)}</div>`:msgBubble(m,'__staff')).join('')}</div>`)},
+ match(e){const id=e.dataset.id,m=$('#match-'+id).value;Act.match(S,id,m);render();toast('Matched with '+person(S.data,m).display)},
+ themeSel(e){S.ui.themeSel=+e.dataset.m;render()},
+ newProfile(){newProfileModal()},
+ mselOpen(e){const id=e.dataset.id,w=document.getElementById(id),p=w.querySelector('.msel-pop');document.querySelectorAll('.msel').forEach(x=>{if(x.id!==id)mselClose(x.id)});if(p.hidden){p.hidden=false;e.setAttribute('aria-expanded','true');const q=p.querySelector('.msel-q');q&&setTimeout(()=>q.focus(),20)}else mselClose(id)},
+ mselClear(e){const id=e.dataset.id;document.querySelectorAll('#'+id+' .msel-list input').forEach(i=>i.checked=false);mselSync(id)},
+ mselDone(e){mselClose(e.dataset.id)},
+ async devGate(e){
+  if(G.on?G.exec:!isHosted()){$('#toasts').innerHTML='';S.session.user='dev';S.session.viewAs=S.session.viewAs||'y1';S.ui.thread=null;audit(S,'Signed in as developer');if(innerWidth>1000)S.ui.dev.open=true;render();return}
+ }
+};
+// ---------- Monthly calls to action ----------
+const CTA={
+ mentorIntro(){const m=person(S.data,'m3');modal(`${mh('Meet a mentor','Mentoring Month')}<div class="card row">${av(m,48)}<div><b>${esc(m.display)}</b><br><span class="muted small">${esc(m.focus)}</span> ${ex}</div></div><p style="margin-top:12px">Mentors are approved adults who help youth reach a goal. Know an adult who should mentor?</p><form data-form="sub" data-kind="Mentor interest form" data-vis="private"><label for="subText">Their first name and how they could help</label><textarea id="subText" name="text" required></textarea>${aud('you and program staff')}<div class="mf"><button class="btn pri" type="submit">Send to staff</button></div></form>`)},
+ leader(){guideModal('g-leaderstory')},
+ idea(){modal(`${mh('Share a project idea','Youth Leadership')}<form data-form="sub" data-kind="Youth project idea" data-vis="private"><label for="subText">Your idea in a sentence or two</label><textarea id="subText" name="text" required></textarea>${aud('you and program staff. Staff review every idea before anything is shared.')}<div class="mf"><button class="btn pri" type="submit">Send for review</button></div></form>`)},
+ volunteer(){modal(`${mh('Riverside cleanup day','Community Service')}<p>Saturday, April 18 · 9:00 to 12:00 · Sample Parks program ${ex}</p><form data-form="sub" data-kind="Volunteer day sign-up" data-vis="private"><label for="subText">Anything staff should know?</label><textarea id="subText" name="text" placeholder="Bringing a friend, need a ride…"></textarea>${aud('you and program staff')}<div class="mf"><button class="btn pri" type="submit">Sign me up</button></div></form>`)},
+ thanks(){modal(`${mh('Write a private thank-you','Mother’s Day')}<form data-form="sub" data-kind="Thank-you note" data-vis="self"><label for="subText">To someone who shows up for you</label><textarea id="subText" name="text" required placeholder="One thing you taught me is…"></textarea>${aud('only you. Staff don’t see it.')}<div class="mf"><button class="btn pri" type="submit">Keep it</button></div></form>`)},
+ rolemodel(){modal(`${mh('Thank a role model','Father’s Day')}<form data-form="sub" data-kind="Role model note" data-vis="self"><label for="subText">A father, coach or mentor who shaped you</label><textarea id="subText" name="text" required></textarea>${aud('only you. Staff don’t see it.')}<div class="mf"><button class="btn pri" type="submit">Keep it</button></div></form>`)},
+ careerquest(){const w=S.data.workshops[1],me=actorId(S),reg=w.regs.includes(me),y=yearOf(now(S));modal(`${mh('CareerQuest: summer hands-on day','Career Quest')}<p>July 16, ${y} · ${esc(w.place)} ${ex}</p><p>Hands-on stations in trades, health, tech and media.</p><p class="note">${w.regs.length} registered · event registration, counted apart from enrollment</p><div class="mf"><button class="btn" data-a="openGuide" data-id="g-careerquest">${I('book')}Workshop guide</button>${roleOf(S)==='mentee'?`<button class="btn pri" data-a="regWs" ${reg?'disabled':''}>${reg?'Registered':'Register'}</button>`:''}</div>`)},
+ supply(){guideModal('g-supply')},
+ directory(){S.ui.netFilter=[...(person(S.data,actorId(S)).interests||[])].slice(0,2);go('network')},
+ interview(){modal(`${mh('Practice for an interview','Career Readiness')}<div class="doc">${esc(RESOURCES.find(r=>r.id==='g-interview').doc)}</div><div class="mf"><button class="btn" data-a="dlGuide" data-id="g-interview">${I('down')}Download</button>${roleOf(S)==='mentee'?`<button class="btn pri" data-a="askHelp" data-m="m1">${I('chat')}Ask a mentor for help</button>`:''}</div>`)},
+ support(){S.ui.resCat='community';go('resources')},
+ milestone(){modal(`${mh('Add a milestone','Celebrate Youth Growth')}<form data-form="milestone"><label for="msText">What did you accomplish?</label><input id="msText" name="text" required maxlength="80" placeholder="Passed my driver’s test"><label for="msVis">Who can see it</label><select id="msVis" name="vis"><option value="self">Only you</option><option value="mentors" selected>You, your mentors and staff</option><option value="family">You, your family, mentors and staff</option></select><div class="mf"><button class="btn pri" type="submit">Add milestone</button></div></form>`)}
+};
+H.regWs=()=>{Act.register(S,'w2',actorId(S));persist();CTA.careerquest();toast('Registered · simulated, nothing sent')};
+
+// ---------- Modals with forms ----------
+function helpModal(pre){
+ const ms=S.data.people.filter(p=>p.role==='mentor'&&p.approved),any=S.flags.helpRoute==='any';
+ modal(`${mh('Ask a mentor for help')}<form data-form="help"><label for="hTopic">What do you need help with?</label><select id="hTopic" name="topic"><option>Interview practice</option><option>Résumé</option><option>School</option><option>Finding a job</option><option>Something else</option></select>
+ ${any?`<label for="hMentor">Mentor</label><select id="hMentor" name="mentor">${ms.map(m=>`<option value="${m.id}" ${m.id===pre?'selected':''}>${esc(m.display)} · ${esc(m.focus)}</option>`).join('')}</select>`:`<div class="alert" style="margin-top:12px">${I('people')}<div>Staff will match you with a mentor first.</div></div>`}
+ <label for="hText">Message</label><textarea id="hText" name="text" required>Can you help me get ready for an interview?</textarea>
+ ${aud(any?'you, the mentor you pick and program staff':'you and program staff, then your matched mentor')}
+ <div class="mf"><button class="btn" type="button" data-a="close">Cancel</button><button class="btn pri" type="submit" id="helpSend">${I('send')}Send request</button></div></form>`);
+}
+function reportModal(tid){modal(`${mh('Report this conversation','Staff will review it. Messages pause right away.')}<form data-form="report" data-id="${tid}"><label for="rReason">What happened?</label><select id="rReason" name="reason"><option>Made me uncomfortable</option><option>Asked for personal information</option><option>Bullying or threats</option><option>Something else</option></select><label for="rNote">Anything else (optional)</label><textarea id="rNote" name="note"></textarea><label class="row" style="font-weight:600"><input type="checkbox" id="rBlock" name="block" checked style="width:22px;min-height:22px"> Also block contact</label>${aud('you and program staff')}<div class="mf"><button class="btn" type="button" data-a="close">Cancel</button><button class="btn pri" type="submit" id="reportSend">${I('flag')}Report</button></div></form>`)}
+function shareModal(tid){const gs=RESOURCES.filter(r=>r.cat==='guides'&&r.doc&&r.id!=='g-leaderstory');modal(`${mh('Share a guide')}<form data-form="share" data-id="${tid}"><label for="sGuide">Guide</label><select id="sGuide" name="guide">${gs.map(g=>`<option value="${g.id}">${esc(g.title)}</option>`).join('')}</select><label for="sText">Note</label><input id="sText" name="text" value="Here’s the guide we talked about. Let’s practice Thursday."><div class="mf"><button class="btn pri" type="submit" id="shareSend">${I('send')}Share</button></div></form>`)}
+function famModal(){const me=person(S.data,actorId(S));modal(`${mh('Request help')}<form data-form="fam"><label for="fType">Type</label><select id="fType" name="type"><option>Transportation</option><option>School supplies</option><option>Tutoring</option><option>Something else</option></select><label for="fWhen">Date needed</label><input id="fWhen" type="date" name="when" value="${addDays(now(S),3)}" required><label for="fArea">Area</label><select id="fArea" name="area"><option>Hartford</option><option>East Hartford</option></select><label for="fNote">Details</label><textarea id="fNote" name="note" required>Ride to the CareerQuest lab and back home.</textarea>${aud('you and program staff')}<div class="mf"><button class="btn pri" type="submit" id="famSend">${I('send')}Send request</button></div></form>`)}
+function newProfileModal(){modal(`${mh('Create a youth profile','Sample only. Use a made-up name.')}<form data-form="newProfile"><label for="npName">First and last name</label><input id="npName" name="name" required maxlength="40" value="Riley Sample"><label for="npCity">City</label><select id="npCity" name="city"><option>Hartford</option><option>East Hartford</option><option>Other</option></select><label>Interests</label>${msel('npInts',INTERESTS,[],'Pick a few')}${aud('you and program staff. You choose what the network sees.')}<div class="mf"><button class="btn pri" type="submit" id="npSave">Create profile</button></div></form>`)}
+
+// ---------- Form submits ----------
+const F={
+ async help(f,fd,btn){const me=actorId(S);let t;const ok=await sim(btn,()=>{t=Act.askHelp(S,{from:me,mentor:fd.get('mentor'),topic:fd.get('topic'),text:fd.get('text')})},S.flags.helpRoute==='any'?'Mentor notified':'Staff notified');if(!ok)return;closeModal();S.ui.route[me]='messages';S.ui.thread=t.id;render()},
+ async send(f,fd,btn){const id=f.dataset.id;const ok=await sim(btn,()=>Act.send(S,id,actorId(S),fd.get('text')),'Message delivered');if(ok){render();const m=$('#msgs');if(m)m.scrollTop=m.scrollHeight}else if(btn&&btn.dataset.l){btn.disabled=false;btn.innerHTML=btn.dataset.l}},
+ async share(f,fd,btn){const id=f.dataset.id;const ok=await sim(btn,()=>Act.send(S,id,actorId(S),fd.get('text'),fd.get('guide')),'Guide shared');if(!ok)return;closeModal();render()},
+ report(f,fd){const id=f.dataset.id,me=actorId(S);if(fd.get('block'))Act.block(S,id,me);Act.report(S,id,me,fd.get('reason'),fd.get('note'));closeModal();render();toast('Reported · messages paused · staff will review')},
+ async fam(f,fd,btn){const me=person(S.data,actorId(S));const ok=await sim(btn,()=>Act.familyRequest(S,{family:me.id,youth:me.youth[0],type:fd.get('type'),when:fd.get('when'),area:fd.get('area'),note:fd.get('note')}),'Staff notified');if(!ok)return;closeModal();render()},
+ ackFam(f,fd){Act.ackFamily(S,f.dataset.id,actorId(S),fd.get('resp'));render();toast('Acknowledged · the family can see your reply')},
+ profile(f,fd){const me=actorId(S);const ints=mselVals('pfInts');const vi=f.querySelector('[data-seg=visInt] .on').dataset.v,vg=f.querySelector('[data-seg=visGoal] .on').dataset.v;Act.updateProfile(S,me,{display:fd.get('display').trim()||person(S.data,me).display,city:fd.get('city'),goal:fd.get('goal').trim(),interests:ints,vis:{interests:vi,goal:vg}});render();toast('Profile saved')},
+ newProfile(f,fd){const ints=mselVals('npInts');const p=Act.createProfile(S,{name:fd.get('name'),city:fd.get('city'),interests:ints});closeModal();if(!S.session.user){S.session.user=p.id}else if(isDev(S)&&roleOf(S)!=='staff'){S.session.viewAs=p.id}audit(S,'Profile created: '+p.display);render();toast('Profile created · '+stats(S).active+' active mentees')},
+ sub(f,fd){Act.submit(S,{by:actorId(S),label:f.dataset.kind,vis:f.dataset.vis,text:fd.get('text')||'(no details)'});closeModal();render();toast(f.dataset.vis==='self'?'Kept in your profile · only you can see it':'Sent to staff · simulated, nothing left this device')},
+ milestone(f,fd){Act.milestone(S,actorId(S),fd.get('text'),fd.get('vis'));closeModal();render();toast('Milestone added')},
+ draft(f,fd){Act.draft(S,+f.dataset.m,fd.get('text'));render();toast('Draft saved · not published')}
+};
+document.addEventListener('click',ev=>{document.querySelectorAll('.msel').forEach(w=>{if(!w.contains(ev.target))mselClose(w.id)})});
+document.addEventListener('change',ev=>{const w=ev.target.closest('.msel');if(w)mselSync(w.id)});
+document.addEventListener('input',ev=>{const q=ev.target.closest('[data-msel-q]');if(!q)return;const t=q.value.trim().toLowerCase();document.querySelectorAll('#'+q.dataset.mselQ+' .msel-opt').forEach(o=>o.hidden=!!t&&!o.textContent.toLowerCase().includes(t))});
+document.addEventListener('click',ev=>{const e=ev.target.closest('[data-a]');if(!e)return;const h=H[e.dataset.a]||DH[e.dataset.a];if(!h)return;if(e.tagName==='BUTTON'&&e.type!=='submit')ev.preventDefault();h(e,ev)});
+document.addEventListener('submit',ev=>{const f=ev.target.closest('[data-form]');if(!f)return;ev.preventDefault();const h=F[f.dataset.form];h&&h(f,new FormData(f),f.querySelector('[type=submit]'))});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){const open=[...document.querySelectorAll('.msel')].find(w=>!w.querySelector('.msel-pop').hidden);if(open){mselClose(open.id);return}if($('#modal').innerHTML){closeModal();return}}
+ if(!S||!isDev(S))return;const tg=ev.target.tagName;if(['INPUT','TEXTAREA','SELECT'].includes(tg)||ev.metaKey||ev.ctrlKey||ev.altKey)return;
+ const k=ev.key;if(k==='['||k==='{'){shiftDate(ev.shiftKey||k==='{'?'m':'d',-1);ev.preventDefault()}else if(k===']'||k==='}'){shiftDate(ev.shiftKey||k==='}'?'m':'d',1);ev.preventDefault()}else if(k==='t'||k==='T'){H.today()}else if(k==='`'){S.ui.dev.open=!S.ui.dev.open;renderDev()}});
+
+let EXEC=null;
+// ---------- Round 3: Executive view (openings, funders, action log) ----------
+// EXEC holds real funding research, not sample data. Built from source/executive/build_data.py.
+const XT=['Government','Community foundation','Private foundation or trust','Bank','Company giving','Sports'];
+const XTI={'Government':['flag','c0'],'Community foundation':['people','c2'],'Private foundation or trust':['heart','c4'],'Bank':['shield','c3'],'Company giving':['brief','c1'],'Sports':['star','ok']};
+const XFIT=['Strong','Possible','Weak'];
+const XA=['Apply','Prepare','Administrative','Data collection','Reach out'];
+const XAI={'Apply':['send','c0'],'Prepare':['book','c1'],'Administrative':['list','c3'],'Data collection':['chart','c2'],'Reach out':['chat','c4']};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const xF=id=>EXEC.funders.find(f=>f.id===id);
+const xO=id=>EXEC.openings.find(o=>o.id===id);
+const xUI=()=>S.ui.exec||(S.ui.exec={view:'list',types:[],fits:[],fTypes:[],fFits:[],aTypes:[],month:null});
+const xEdits=()=>{if(!S.data.exec)S.data.exec={dates:{}};return S.data.exec.dates};
+const md=d=>fmt(d,{month:'short',day:'numeric'});
+const mdy=d=>fmt(d);
+const days=n=>n===1?'1 day':n+' days';
+// An opening with any date change applied.
+function xDate(o){const e=xEdits()[o.id];return e?{...o,start:e.start||null,end:e.end||null,c:'posted',edited:true}:o}
+function xStatus(o0){
+ const o=xDate(o0),t=now(S);
+ if(o.c==='any')return {k:'open',label:'Any time',tone:'ok',at:'0'};
+ if(o.c==='none')return {k:'none',label:'No date posted',tone:'',at:'9'};
+ if(o.c==='last')return {k:'last',label:yearOf(t)>2026?yearOf(t)+' date not posted':'2027 date not posted',tone:'',at:(o.start||o.end).slice(5)};
+ if(o.end&&t>o.end)return {k:'past',label:'Passed',tone:'',at:o.end};
+ if(o.start&&t<o.start)return {k:'soon',label:'Opens in '+days(diffDays(o.start,t)),tone:'',at:o.start};
+ if(o.start&&o.end)return {k:'open',label:'Open, closes in '+days(diffDays(o.end,t)),tone:'ok',at:o.end};
+ if(o.end){const n=diffDays(o.end,t);return {k:'soon',label:n?'Due in '+days(n):'Due today',tone:n<=30?'warn':'',at:o.end}}
+ return {k:'open',label:'Open, no closing date posted',tone:'ok',at:o.start};
+}
+function xWhen(o0){const o=xDate(o0);
+ if(o.c==='any')return 'Any time';if(o.c==='none')return 'Not posted';
+ const s=o.start,e=o.end,y=yearOf(e||s);
+ const r=s&&e?(s===e?md(s):md(s)+' to '+md(e))+', '+y:e?'Due '+mdy(e):'Opens '+mdy(s);
+ return o.c==='last'?'Last time: '+(e&&!s?mdy(e):r):r}
+const fitTag=f=>`<span class="fit ${f}"><i></i>${cap(f)} fit</span>`;
+const infBtn=(why,id)=>`<button class="inf" data-a="exWhy" aria-label="Why this fit: ${esc(why)}" aria-expanded="false"><span class="g">i</span></button>`;
+const xLink=(u,l)=>`<a class="xl" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${I('right')}<span>${esc(l)}</span></a>`;
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
+const xPass=(o,t,f)=>{const F=o.f&&xF(o.f);const ty=F?F.type:'Government',fi=F?cap(F.fit):null;return (!t.length||t.includes(ty))&&(!f.length||(fi&&f.includes(fi)))};
+
+// ---------- Openings ----------
+function xDateBox(o0){const o=xDate(o0),k=xStatus(o0);
+ if(o.c==='any')return `<span class="xd any">${I('check')}</span>`;
+ if(o.c==='none')return `<span class="xd none">${I('clock')}</span>`;
+ const d=k.k==='open'&&o.end?o.end:(k.k==='soon'&&o.start&&now(S)<o.start?o.start:(o.start&&o.c==='last'?o.start:(o.end||o.start)));
+ return `<span class="xd ${o.c==='last'?'last':''}"><small>${MON[monthOf(d)-1]}</small><b>${parse(d).getDate()}</b></span>`}
+function xRow(o0){const o=xDate(o0),k=xStatus(o0),f=o.f&&xF(o.f);
+ return `<button class="xrow" data-a="exOpen" data-id="${o.id}">${xDateBox(o0)}<span class="sp"><b>${esc(o.title)}</b><small>${esc(f?f.type:'Government')} · ${esc(xWhen(o0))}</small></span><span class="xst"><span class="tag ${k.tone}">${esc(k.label)}</span>${o.c==='check'?'<span class="tag warn">Check this date</span>':o.edited?'<span class="tag">Date changed by you</span>':''}${f?fitTag(f.fit):''}</span></button>`}
+function xNext(){const t=now(S);return EXEC.openings.filter(o=>{const x=xDate(o),f=o.f&&xF(o.f);return f&&f.fit!=='weak'&&x.end&&x.end>=t&&(x.c==='posted'||x.c==='check')}).sort((a,b)=>xDate(a).end.localeCompare(xDate(b).end))[0]}
+function xFilters(ids,a,b,extra=''){return `<div class="xf ${extra?'':'two'}"><div><label>Type of funder</label>${msel(ids[0],XT,a,'All types')}</div><div><label>Fit</label>${msel(ids[1],XFIT,b,'Any fit')}</div>${extra}</div>`}
+function openings(){
+ const u=xUI(),list=EXEC.openings.filter(o=>xPass(o,u.types,u.fits)),g={open:[],soon:[],last:[],none:[],past:[]};
+ list.forEach(o=>g[xStatus(o).k].push(o));
+ for(const k in g)g[k].sort((a,b)=>xStatus(a).at.localeCompare(xStatus(b).at));
+ g.open.sort((a,b)=>(xDate(a).c==='any')-(xDate(b).c==='any'));
+ const n=xNext();
+ const tile=(k,ic,c,l,s)=>`<button class="tile" data-a="exJump" data-k="${k}">${ib(ic,c,1)}<span>${l}</span><b>${g[k].length}</b><span>${s}</span></button>`;
+ const view=u.view==='cal'?calendar(list):`
+ <section class="sec" id="xg-open">${hd('check','Open now','','ok')}<div class="card list" style="padding:4px 14px">${g.open.map(xRow).join('')||'<p class="muted">Nothing matches these filters.</p>'}</div></section>
+ <section class="sec" id="xg-soon">${hd('cal','Coming up','','c0')}<div class="card list" style="padding:4px 14px">${g.soon.map(xRow).join('')||'<p class="muted">Nothing matches these filters.</p>'}</div></section>
+ <div class="sec" id="xg-last">${[['last','Date not posted yet, last round shown',g.last],['none','No date posted',g.none],['past','Passed',g.past]].filter(x=>x[2].length).map(([k,l,v])=>`<details class="xg" id="xd-${k}" ${u['o_'+k]?'open':''} data-k="${k}"><summary><span class="sp">${l}</span><span class="tag">${v.length}</span>${I('down2')}</summary><div class="list" style="padding-bottom:8px">${v.map(xRow).join('')}</div></details>`).join('')}</div>`;
+ return `<h1>Openings</h1>
+ <p class="muted" id="headline">${n?`Next deadline that could fit: <b style="color:var(--ink)">${esc(n.title)}</b>, ${md(xDate(n).end)}${xDate(n).c==='check'?' (check this date)':''}.`:'No dated openings ahead.'}</p>
+ <div class="tiles" style="margin-top:14px;grid-template-columns:repeat(3,minmax(0,1fr))">${tile('open','check','ok','Open now','or any time')}${tile('soon','cal','c0','Coming up','with a date')}${tile('last','clock','warn','Waiting','date not posted').replace(`<b>${g.last.length}</b>`,`<b>${g.last.length+g.none.length}</b>`)}</div>
+ ${xFilters(['xoT','xoF'],u.types,u.fits,`<span class="seg"><button class="${u.view==='list'?'on':''}" data-a="exView" data-v="list">List</button><button class="${u.view==='cal'?'on':''}" data-a="exView" data-v="cal">Calendar</button></span>`)}
+ ${view}
+ <div class="sec"><button class="btn" data-a="exPlaces">${I('eye')}Where government money gets posted</button></div>
+ <p class="note" style="margin-top:14px">Dates checked on funders’ own pages, Dec 22 and 23, 2026.</p>`}
+// Calendar marks: opening and closing days. A last-round date is placed in the coming year and drawn dashed.
+function xMarks(list){const t=now(S),r=[];list.forEach(o0=>{const o=xDate(o0);if(o.c==='any'||o.c==='none')return;
+ const last=o.c==='last',mv=d=>{let x=d;while(last&&x<t)x=addMonths(x,12);return x};
+ if(o.start&&o.start!==o.end)r.push({d:mv(o.start),o:o0,k:last?'last':'opn',w:'opens'});
+ if(o.end)r.push({d:mv(o.end),o:o0,k:last?'last':'due',w:o.start?'closes':'due'})});return r.sort((a,b)=>a.d.localeCompare(b.d))}
+function calendar(list){
+ const u=xUI(),t=now(S),first=t.slice(0,8)+'01',ms=Array.from({length:13},(_,i)=>addMonths(first,i)).slice(0,12),marks=xMarks(list);
+ let cur=u.month&&ms.includes(u.month)?u.month:(marks.find(m=>m.d>=t)?.d.slice(0,8)+'01');if(!ms.includes(cur))cur=ms[0];
+ const inM=m=>marks.filter(x=>x.d.slice(0,7)===m.slice(0,7)),mx=Math.max(1,...ms.map(m=>inM(m).length));
+ const st=parse(cur).getDay(),len=diffDays(addMonths(cur,1),cur),here=inM(cur),i=ms.indexOf(cur);
+ const cells=[];for(let k=0;k<st;k++)cells.push('<div class="off"></div>');
+ for(let d=1;d<=len;d++){const ds=cur.slice(0,8)+pad(d),ev=here.filter(x=>x.d===ds);cells.push(`<div class="${ds===t?'td':''}"><span class="n">${d}</span>${ev.map(e=>`<button class="xev ${e.k}" data-a="exOpen" data-id="${e.o.id}" title="${esc(e.o.title)} · ${e.w}">${esc(e.o.title)}</button>`).join('')}</div>`)}
+ while(cells.length%7)cells.push('<div class="off"></div>');
+ return `<div class="months xm" role="group" aria-label="Pick a month">${ms.map(m=>{const n=inM(m).length;return `<button class="${m===cur?'on':''}" data-a="exMonth" data-m="${m}" aria-label="${MONTHS[monthOf(m)-1]} ${yearOf(m)}, ${n} dates"><b>${n||''}</b><span class="c ${n?'':'z'}" style="height:${n?Math.round(8+n/mx*36):2}px"></span>${MON[monthOf(m)-1]}</button>`}).join('')}</div>
+ <div class="row" style="margin:18px 0 10px;flex-wrap:nowrap"><button class="btn sm" data-a="exMonth" data-m="${ms[i-1]||cur}" ${i?'':'disabled'} aria-label="Previous month">${I('left')}</button><h2 class="sp" style="text-align:center">${MONTHS[monthOf(cur)-1]} ${yearOf(cur)}</h2><button class="btn sm" data-a="exMonth" data-m="${ms[i+1]||cur}" ${i<11?'':'disabled'} aria-label="Next month">${I('right')}</button></div>
+ <div class="xcal">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="dn">${d}</div>`).join('')}${cells.join('')}</div>
+ <div class="xkey"><span><i style="background:var(--acc)"></i>Due or closes</span><span><i style="background:var(--accsoft);border:1.5px solid var(--acct)"></i>Opens</span><span><i style="border:1.5px dashed var(--muted)"></i>Last round’s date, new one not posted</span></div>
+ <section class="sec">${hd('list','In '+MONTHS[monthOf(cur)-1],'','c0')}<div class="card list" style="padding:4px 14px">${here.map(e=>`<button class="xrow" data-a="exOpen" data-id="${e.o.id}"><span class="xd ${e.k==='last'?'last':''}"><small>${MON[monthOf(e.d)-1]}</small><b>${parse(e.d).getDate()}</b></span><span class="sp"><b>${esc(e.o.title)}</b><small>${e.k==='last'?'Based on the last round, new date not posted · '+e.w:cap(e.w)}</small></span></button>`).join('')||'<p class="muted">No dates this month.</p>'}</div></section>`}
+
+// ---------- Funders ----------
+function xNextOf(id){const l=EXEC.openings.filter(o=>o.f===id),r={open:0,soon:1,last:2,none:3,past:4};return l.sort((a,b)=>r[xStatus(a).k]-r[xStatus(b).k]||xStatus(a).at.localeCompare(xStatus(b).at))[0]}
+function funders(){
+ const u=xUI(),all=EXEC.funders,list=all.filter(f=>(!u.fTypes.length||u.fTypes.includes(f.type))&&(!u.fFits.length||u.fFits.includes(cap(f.fit)))).sort((a,b)=>XFIT.indexOf(cap(a.fit))-XFIT.indexOf(cap(b.fit)));
+ const mx=Math.max(...XT.map(t=>all.filter(f=>f.type===t).length)),cnt=k=>all.filter(f=>f.fit===k).length;
+ return `<h1>Funders</h1><p class="muted" id="headline">${all.length} funders: ${cnt('strong')} strong fits, ${cnt('possible')} possible, ${cnt('weak')} weak.</p>
+ <section class="card" style="margin-top:14px">${XT.map(t=>{const x=all.filter(f=>f.type===t);return `<button class="xbar ${u.fTypes.includes(t)?'on':''}" data-a="exType" data-t="${t}" aria-pressed="${u.fTypes.includes(t)}"><span>${t}</span><span class="tr">${['strong','possible','weak'].map(k=>{const n=x.filter(f=>f.fit===k).length;return n?`<i class="${k}" style="width:${n/mx*100}%" title="${n} ${k}"></i>`:''}).join('')}</span><b>${x.length}</b></button>`}).join('')}<div class="xkey" style="padding:0 6px">${fitTag('strong')}${fitTag('possible')}${fitTag('weak')}</div></section>
+ ${xFilters(['xfT','xfF'],u.fTypes,u.fFits)}
+ <p class="muted small" style="margin:14px 0 10px">${list.length} shown</p>
+ <div class="grid g3">${list.map(f=>{const o=xNextOf(f.id),k=xStatus(o),x=xDate(o);return `<div class="xcard" data-f="${f.id}"><button class="open" data-a="exFund" data-id="${f.id}">${ib(XTI[f.type][0],XTI[f.type][1])}<span>${esc(f.short)}</span></button><div class="row fitrow" style="gap:2px">${fitTag(f.fit)}${infBtn(f.why)}</div><div class="tip" role="tooltip">${esc(f.why)}</div><div class="meta"><span>${esc(k.k==='open'?k.label:k.k==='soon'?xWhen(o):k.label)}</span><span>${f.winners.length?f.winners.length+' past winner'+(f.winners.length>1?'s':''):'No winners found'}</span></div></div>`}).join('')||'<div class="empty">Nothing matches these filters.</div>'}</div>`}
+
+// One popup for a funder. Openings, funder cards and actions all lead here.
+let xTab='apply',xSel=null;
+function fundModal(id,sel,tab){
+ const f=xF(id);xTab=tab||xTab;xSel=sel||null;
+ const ops=EXEC.openings.filter(o=>o.f===id).sort((a,b)=>(b.id===sel)-(a.id===sel)||xStatus(a).at.localeCompare(xStatus(b).at));
+ const acts=EXEC.actions.filter(a=>a.funders.includes(id));
+ const T={
+  apply:()=>`<ol class="xsteps">${f.steps.map(s=>`<li><div>${esc(s.t)}${s.u?`<br><a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${I('right')}<span>Open ${esc(host(s.u))}</span></a>`:''}</div></li>`).join('')}</ol>
+   <p class="small"><b>Contact:</b> ${esc(f.contact)}</p>
+   ${acts.length?`<h3 style="margin-top:16px">In the action log</h3><div class="list">${acts.map(a=>`<button class="li" data-a="exAct" data-id="${a.id}">${ib(XAI[a.type][0],XAI[a.type][1],1)}<span class="sp small clamp">${esc(a.t)}</span></button>`).join('')}</div>`:''}
+   ${f.links.length?`<details class="xg"><summary><span class="sp">More pages</span><span class="tag">${f.links.length}</span>${I('down2')}</summary><div style="padding-bottom:10px;display:grid">${f.links.map(l=>xLink(l.u,l.l)).join('')}</div></details>`:''}`,
+  won:()=>`${f.winners.map(w=>`<div class="xwin"><b>${esc(w.g)}</b><span class="a">${esc(w.a)}</span><small>${[w.p,w.y].filter(Boolean).map(esc).join(' · ')}${w.n?'<br>'+esc(w.n):''}<br>${xLink(w.u,'Source: '+host(w.u))}</small></div>`).join('')||`<div class="empty">${ib('people')}No public winners found.</div>`}${f.wnote?`<p class="note" style="margin-top:12px">${esc(f.wnote)}</p>`:''}`,
+  check:()=>`<h3>What they check</h3><ul class="pl">${f.checks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>${f.asks.length?`<h3 style="margin-top:14px">What the application asks</h3><ul class="pl">${f.asks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}${f.report?`<h3 style="margin-top:14px">Reporting after</h3><p class="small">${esc(f.report)}</p>`:''}<p class="small" style="margin-top:14px"><b>What they fund:</b> ${esc(f.focus)}</p>`};
+ modal(`${mh(esc(f.short))}<div class="row" style="gap:8px"><span class="tag">${esc(f.type)}</span>${fitTag(f.fit)}</div><p class="small" style="margin-top:8px">${esc(f.why)}</p><p class="small"><b>Gives:</b> ${esc(f.gives)}</p>
+ <div class="xdates">${ops.map(o0=>{const o=xDate(o0),k=xStatus(o0);return `<div class="xdate ${o.id===sel?'sel':''}"><div class="sp"><b>${ops.length>1?esc(o.title)+'<br>':''}${esc(xWhen(o0))}</b>${/^(any|none)$/.test(o.c)?'':` <span class="tag ${k.tone}">${esc(k.label)}</span>`}${o.c==='check'?' <span class="tag warn">Check this date</span>':''}${o.edited?' <span class="tag">Date changed by you</span>':''}${o.note?`<br><span class="small muted">${esc(o.note)}</span>`:''}</div><button class="btn sm" data-a="exEdit" data-id="${o.id}">Change date</button></div>`}).join('')}</div>
+ <div class="seg full" role="tablist">${[['apply','How to apply'],['won','Past winners'],['check','Their rules']].map(([k,l])=>`<button role="tab" aria-selected="${k===xTab}" class="${k===xTab?'on':''}" data-a="exTab" data-t="${k}" data-id="${id}">${l}</button>`).join('')}</div>${T[xTab]()}`)}
+function placeModal(n){const p=EXEC.places.find(x=>x.n===n),o0=EXEC.openings.find(o=>o.place===n),o=o0&&xDate(o0);
+ modal(`${mh(esc(p.n))}<span class="tag">${esc(p.k)}</span><p class="small" style="margin-top:10px">${esc(p.what)}</p>${o0?`<div class="xdates"><div class="xdate sel"><div class="sp"><b>${esc(xWhen(o0))}</b> <span class="tag ${xStatus(o0).tone}">${esc(xStatus(o0).label)}</span>${o.edited?' <span class="tag">Date changed by you</span>':''}<br><span class="small muted">${esc(o.note)}</span></div><button class="btn sm" data-a="exEdit" data-id="${o0.id}">Change date</button></div></div>`:''}<h3 style="margin-top:14px">How to watch it</h3><p class="small">${esc(p.how)}</p>${xLink(p.u,'Open '+host(p.u))}<p class="note" style="margin-top:10px">${esc(p.note)}</p>`)}
+function dateModal(id){const o0=xO(id),o=xDate(o0),keep=o.c!=='last';
+ modal(`${mh('Change date',esc(o0.title))}<form data-form="exDate" data-id="${id}"><div class="grid g2"><div><label for="xS">Opens</label><input type="date" id="xS" name="start" value="${keep&&o.start||''}"></div><div><label for="xE">Due or closes</label><input type="date" id="xE" name="end" value="${keep&&o.end||''}"></div></div>${o0.c==='last'?`<p class="note" style="margin-top:10px">${esc(xWhen(o0))}.</p>`:''}<div class="mf">${o.edited?`<button class="btn" type="button" data-a="exUndo" data-id="${id}">Put back the original</button>`:''}<button class="btn pri" type="submit">Save</button></div></form>`)}
+const xBack=id=>{const o=xO(id);render();o.f?fundModal(o.f,id):placeModal(o.place)};
+
+// ---------- Action log ----------
+const tyTag=t=>`<span class="ty">${ib(XAI[t][0],XAI[t][1])}${t}</span>`;
+function actionlog(){
+ const u=xUI(),A=EXEC.actions,list=A.filter(a=>!u.aTypes.length||u.aTypes.includes(a.type)),mx=Math.max(...XA.map(t=>A.filter(a=>a.type===t).length));
+ const G=h=>EXEC.gaps.filter(g=>g.h===h);
+ return `<div class="row"><h1 class="sp">Action log</h1><button class="btn pri" data-a="exPdf">${I('down')}Save as PDF</button></div>
+ <p class="muted" id="headline">${A.length} actions to close ${EXEC.gaps.length} gaps. All are proposed until agreed with ${esc(EXEC.owner)}.</p>
+ <section class="sec">${hd('flag','Our gaps','','warn')}<div class="grid g2">${[['Data tracking','chart','c2'],['Funder requirements','shield','c3']].map(([h,i,c])=>`<button class="act" data-a="exGaps" data-h="${h}">${ib(i,c)}<span class="sp"><b>${h}</b><span>${G(h).length} gaps</span></span>${I('right')}</button>`).join('')}</div></section>
+ <section class="sec">${hd('check','Our actions to fix them','','ok')}
+ <div class="card">${XA.map(t=>{const n=A.filter(a=>a.type===t).length;return `<button class="xbar ${u.aTypes.includes(t)?'on':''}" data-a="exAType" data-t="${t}" aria-pressed="${u.aTypes.includes(t)}"><span>${t}</span><span class="tr"><i class="one" style="width:${n/mx*100}%" title="${n}"></i></span><b>${n}</b></button>`}).join('')}</div>
+ <div class="xf two"><div><label>Type of task</label>${msel('xaT',XA,u.aTypes,'All types')}</div></div>
+ <div class="card list" style="padding:4px 14px;margin-top:14px">${list.map(a=>`<button class="xrow" data-a="exAct" data-id="${a.id}">${ib(XAI[a.type][0],XAI[a.type][1])}<span class="sp"><span class="clamp" style="font-weight:600;line-height:1.35">${esc(a.t)}</span><small>${a.type}${a.when?' · '+esc(a.when):''}</small></span></button>`).join('')}</div></section>
+ <section class="sec">${hd('right','Getting in the door','','c0')}<div class="grid g3">${EXEC.door.map((d,i)=>`<button class="act" data-a="exDoor" data-i="${i}"><span class="sp"><b>${esc(d.t)}</b></span>${I('right')}</button>`).join('')}</div></section>`}
+function actModal(id){const a=EXEC.actions.find(x=>x.id===id),g=a.fixes.map(x=>EXEC.gaps.find(y=>y.id===x)).filter(Boolean);
+ modal(`${mh('Action')}${tyTag(a.type)}<p style="margin-top:12px;font-weight:600">${esc(a.t)}</p>${a.when?`<p class="small"><b>When:</b> ${esc(a.when)}</p>`:''}<p class="small"><b>What it opens:</b> ${esc(a.unlocks)}</p>
+ ${a.funders.length?`<div class="chips" style="margin:10px 0">${a.funders.map(f=>`<button class="chip" data-a="exFund" data-id="${f}">${esc(xF(f).short)}</button>`).join('')}</div>`:''}
+ <h3 style="margin-top:16px">Gaps this closes</h3>${g.map(x=>`<div style="padding:10px 0;border-top:1px solid var(--line)"><b class="small">${esc(x.t)}</b><p class="small muted">${esc(x.why)}</p></div>`).join('')}`)}
+function gapsModal(h){modal(`${mh(esc(h),EXEC.gaps.filter(g=>g.h===h).length+' gaps')}${EXEC.gaps.filter(g=>g.h===h).map(g=>{const a=EXEC.actions.filter(x=>x.fixes.includes(g.id));return `<div style="padding:12px 0;border-top:1px solid var(--line)"><b>${esc(g.t)}</b><p class="small muted">${esc(g.why)}</p>${a.map(x=>`<button class="chip" style="margin:6px 6px 0 0" data-a="exAct" data-id="${x.id}">${I(XAI[x.type][0],'ico')} ${x.type} action</button>`).join('')}</div>`}).join('')}`)}
+function doorModal(i){const d=EXEC.door[i];modal(`${mh(esc(d.t))}<p>${esc(d.what)}</p>${d.a?`<div class="mf"><button class="btn" data-a="exAct" data-id="${d.a}">See the action</button></div>`:''}`)}
+function placesModal(){modal(`${mh('Where government money gets posted',EXEC.places.length+' places to watch')}<div class="list">${EXEC.places.map((p,i)=>`<button class="li" data-a="exPlace" data-i="${i}"><span class="sp"><b class="small">${esc(p.n)}</b><br><span class="small muted">${esc(p.k)}</span></span>${I('right')}</button>`).join('')}</div>`)}
+
+// ---------- Action log as a PDF, written in the browser (no outside library) ----------
+const PDF_W={r:[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],b:[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556]};
+
+const CP={'€':128,'‚':130,'„':132,'…':133,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'™':153};
+const enc=s=>[...String(s)].map(c=>CP[c]||(c.charCodeAt(0)<256?c.charCodeAt(0):63));
+const tw=(s,z,b)=>enc(s).reduce((a,c)=>a+(PDF_W[b?'b':'r'][c-32]||0),0)*z/1000;
+function actionPdf(){
+ const u=xUI(),flt=u.aTypes,A=EXEC.actions.filter(a=>!flt.length||flt.includes(a.type)),gid=new Set(A.flatMap(a=>a.fixes)),G=EXEC.gaps.filter(g=>!flt.length||gid.has(g.id)),Dr=EXEC.door.filter(d=>!flt.length||A.some(a=>a.id===d.a));
+ const L=54,R=558,pages=[];let c,y;const hex=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(' ');
+ const page=()=>{c=[];pages.push(c);y=738};
+ const str=s=>'<'+enc(s).map(n=>n.toString(16).padStart(2,'0')).join('')+'>';
+ const text=(s,x,yy,z,b,col='#14161a')=>c.push(`BT ${hex(col)} rg /${b?'B':'R'} ${z} Tf ${x.toFixed(1)} ${yy.toFixed(1)} Td ${str(s)} Tj ET`);
+ const rect=(x,yy,w,h,col)=>c.push(`${hex(col)} rg ${x} ${yy.toFixed(1)} ${w.toFixed(1)} ${h} re f`);
+ const wrap=(s,w,z,b)=>{const o=[];let l='';String(s).split(/\s+/).forEach(k=>{const t=l?l+' '+k:k;if(tw(t,z,b)>w&&l){o.push(l);l=k}else l=t});if(l)o.push(l);return o};
+ const need=h=>{if(y-h<60)page()};
+ const para=(s,x,w,z,b,col,lh=1.35)=>{wrap(s,w,z,b).forEach(l=>{text(l,x,y-z,z,b,col);y-=z*lh})};
+ const BL='#102cae',GR='#5b616d',LT='#eceffb';
+ const line=yy=>c.push(`${hex('#dfe2ea')} RG 0.6 w ${L} ${yy.toFixed(1)} m ${R} ${yy.toFixed(1)} l S`);
+ const part=(k,t,sub)=>{page();text(k,L,y-9,9,1,BL);y-=18;text(t,L,y-22,22,1);y-=32;para(sub,L,R-L,10.5,0,GR);y-=8};
+ const M={'Apply':'Submit an application on a date','Prepare':'Build something before applying','Administrative':'Paperwork, registrations, board and legal setup','Data collection':'Change what TMP records, so the numbers hold up','Reach out':'Contact a person or funder, or get on a list'};
+ // front page
+ page();text('TECHNICALLY ENABLED · THE MISSING PIECE · ACTION LOG',L,y-9,9,1,BL);y-=26;
+ para('Action log',L,R-L,26,1,'#14161a',1.2);y-=2;
+ para(`${mdy(now(S))}. Every action is proposed until it is agreed with ${EXEC.owner}.${flt.length?' Showing only: '+flt.join(', ')+'.':''}`,L,R-L,10.5,0,GR);y-=16;
+ [[G.filter(g=>g.h==='Data tracking').length,'data tracking gaps'],[G.filter(g=>g.h==='Funder requirements').length,'funder requirement gaps'],[A.length,'actions, labelled by type'],[Dr.length,'ways to get in the door']].forEach(([n,l],i)=>{const w=(R-L-30)/4,x=L+i*(w+10);rect(x,y-62,w,62,LT);text(String(n),x+12,y-30,22,1,BL);text(l,x+12,y-49,8,0)});y-=92;
+ text('Actions by type',L,y-13,14,1);y-=26;
+ XA.forEach(t=>{const n=A.filter(a=>a.type===t).length;if(!n)return;line(y);text(t,L,y-15,10,1,BL);text(String(n),L+120,y-15,10,1);text(M[t],L+150,y-15,10,0,'#3b414b');y-=23});line(y);
+ // part 1
+ part('PART 1','Our gaps','What TMP’s records can’t answer yet, and what funders check first.');
+ ['Data tracking','Funder requirements'].forEach(h=>{const g=G.filter(x=>x.h===h);if(!g.length)return;need(60);text(h,L,y-13,13,1,BL);y-=22;g.forEach(x=>{const n=wrap(x.t,R-L,10,1).length*13.5+wrap(x.why,R-L,9.5,0).length*12.8+12;need(n);line(y);y-=5;para(x.t,L,R-L,10,1);para(x.why,L,R-L,9.5,0,GR);y-=6});y-=12});
+ // part 2
+ part('PART 2','Our actions to fix them','Each one names what it opens and the gaps it closes.');
+ XA.forEach(t=>{const l=A.filter(a=>a.type===t);if(!l.length)return;need(80);text(`${t} (${l.length})`,L,y-13,13,1,BL);y-=22;
+  l.forEach(a=>{const m=[a.when&&'When: '+a.when,'Opens: '+a.unlocks,'Closes: '+a.fixes.map(i=>EXEC.gaps.find(g=>g.id===i)).filter(Boolean).map(g=>g.t.replace(/[.:].*$/,'')).join('; ')].filter(Boolean),n=wrap(a.t,R-L-20,10,1).length*13.5+m.reduce((s,q)=>s+wrap(q,R-L-20,9.5,0).length*12.8,0)+14;need(n);line(y);y-=6;c.push(`${hex(BL)} RG 0.9 w ${L} ${(y-10).toFixed(1)} 9 9 re S`);para(a.t,L+20,R-L-20,10,1);m.forEach(q=>para(q,L+20,R-L-20,9.5,0,GR));y-=6});y-=12});
+ // part 3
+ if(Dr.length){part('PART 3','Getting in the door','Ways to strengthen TMP’s position when the front door is closed.');Dr.forEach(d=>{const n=wrap(d.t,R-L,10.5,1).length*14.2+wrap(d.what,R-L,9.5,0).length*12.8+14;need(n);line(y);y-=6;para(d.t,L,R-L,10.5,1);para(d.what,L,R-L,9.5,0,'#3b414b');y-=6})}
+ need(110);y-=14;{const w=R-L-28,b=['How this report was built','Gaps come from the Dec 19, 2026 meeting recap and the Dec 22, 2026 funding research. Each action was written to close a named gap. Saved from the Executive view of The Missing Piece platform, built by Technically Enabled.'],h=20+18+wrap(b[1],w,9.5,0).length*12.8;c.push(`${hex(BL)} RG 1 w ${L} ${(y-h).toFixed(1)} ${R-L} ${h.toFixed(1)} re S`);y-=12;para(b[0],L+14,w,11,1,BL);y-=3;para(b[1],L+14,w,9.5,0)}
+ pages.forEach((p,i)=>{c=p;text('Technically Enabled · The Missing Piece · Action log · '+mdy(now(S)),L,34,8,0,'#5b616d');const s=`${i+1} of ${pages.length}`;text(s,R-tw(s,8,0),34,8,0,'#5b616d')});
+ const ob=[null];const add=s=>ob.push(s)-1;
+ add('<< /Type /Catalog /Pages 2 0 R >>');add('');const fr=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),fb=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'),inf=add(`<< /Title ${str('The Missing Piece - Action log')} >>`);
+ const kids=pages.map(p=>{const s=p.join('\n'),k=add(`<< /Length ${s.length} >>\nstream\n${s}\nendstream`);return add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /R ${fr} 0 R /B ${fb} 0 R >> >> /Contents ${k} 0 R >>`)});
+ ob[2]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+ let out='%PDF-1.4\n';const at=[];for(let i=1;i<ob.length;i++){at[i]=out.length;out+=`${i} 0 obj\n${ob[i]}\nendobj\n`}
+ const xr=out.length;out+=`xref\n0 ${ob.length}\n0000000000 65535 f \n${at.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size ${ob.length} /Root 1 0 R /Info ${inf} 0 R >>\nstartxref\n${xr}\n%%EOF`;
+ return out}
+async function savePdf(name,s){const b=new Blob([s],{type:'application/pdf'});
+ try{const dl=window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads'),delay(4000).then(()=>null)]):null;if(dl){try{await dl.save({filename:name,data:b});return true}catch(e){return false}}}catch(e){}
+ try{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){return false}}
+
+Object.assign(H,{
+ exOpen(e){const o=xO(e.dataset.id);o.f?fundModal(o.f,o.id,'apply'):placeModal(o.place)},
+ exFund(e){fundModal(e.dataset.id,null,'apply')},
+ exTab(e){fundModal(e.dataset.id,xSel,e.dataset.t)},
+ exWhy(e){const on=e.getAttribute('aria-expanded')==='true';document.querySelectorAll('.inf[aria-expanded=true]').forEach(x=>x.setAttribute('aria-expanded','false'));e.setAttribute('aria-expanded',String(!on))},
+ exView(e){xUI().view=e.dataset.v;render()},
+ exMonth(e){xUI().month=e.dataset.m;render()},
+ exJump(e){const u=xUI();if(u.view!=='list'){u.view='list';render()}$('#xg-'+e.dataset.k)?.scrollIntoView({behavior:'smooth',block:'start'})},
+ exType(e){const a=xUI().fTypes,t=e.dataset.t,i=a.indexOf(t);i<0?a.push(t):a.splice(i,1);render()},
+ exAType(e){const a=xUI().aTypes,t=e.dataset.t,i=a.indexOf(t);i<0?a.push(t):a.splice(i,1);render()},
+ exEdit(e){dateModal(e.dataset.id)},
+ exUndo(e){delete xEdits()[e.dataset.id];xBack(e.dataset.id);toast('Original date is back')},
+ exAct(e){actModal(e.dataset.id)},exGaps(e){gapsModal(e.dataset.h)},exDoor(e){doorModal(+e.dataset.i)},exPlaces(){placesModal()},exPlace(e){placeModal(EXEC.places[+e.dataset.i].n)},
+ async exPdf(){const ok=await savePdf('The Missing Piece - Action log '+now(S)+'.pdf',actionPdf());toast(ok?'PDF saved':'The PDF wasn’t saved.')}
+});
+F.exDate=(f,fd)=>{const id=f.dataset.id,s=fd.get('start'),e=fd.get('end');if(!s&&!e){toast('Pick at least one date.');return}if(s&&e&&s>e){toast('The opening date is after the closing date.');return}xEdits()[id]={start:s,end:e};xBack(id);toast('Date saved')};
+const XMS={xoT:'types',xoF:'fits',xfT:'fTypes',xfF:'fFits',xaT:'aTypes'};
+document.addEventListener('toggle',ev=>{const d=ev.target;if(d.classList&&d.classList.contains('xg')&&d.dataset.k&&S)xUI()['o_'+d.dataset.k]=d.open},true);
+
+// ---------- Sign-in for everyone (same screen as Technically Enabled's other tools) ----------
+// On the hosted site the first screen is one Google sign-in. The account decides what opens:
+// anyone gets the sample demo; the Executive view's data is read from the database, whose own
+// rules allow only the approved account. The data is never in this page.
+const TE_FB={apiKey:'AIzaSyBCOaAMs8ta2NGFal5DNDop5ivC08gM1P8',authDomain:'technically-enabled.firebaseapp.com',projectId:'technically-enabled',appId:'1:823922325849:web:683418a4a9c13da8eab448'};
+const FBV='https://www.gstatic.com/firebasejs/12.4.0';
+let G={on:isHosted()||location.hash==='#gate',ready:false,user:null,exec:!(isHosted()||location.hash==='#gate'),st:'check',msg:'',mod:null,auth:null,db:null};
+const GOOGLE='<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+// The puzzle: three pieces are in place and the fourth, the missing one, drops in.
+const PUZZLE=(cls='')=>`<svg class="pz ${cls}" viewBox="0 0 120 120" aria-hidden="true"><rect x="4" y="4" width="112" height="112" rx="28" fill="#14532d"/><g stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"><path fill="#fff" d="M22 22h37v13a8 8 0 1 0 0 11v13H46a8 8 0 1 1-11 0H22z"/><path fill="#dbe9df" d="M61 22h37v37H85a8 8 0 1 0-11 0H61V46a8 8 0 1 1 0-11z"/><path fill="#dbe9df" d="M22 61h13a8 8 0 1 0 11 0h13v13a8 8 0 1 1 0 11v13H22z"/><path class="mp" fill="#d4a017" d="M61 61h13a8 8 0 1 1 11 0h13v37H61V85a8 8 0 1 0 0-11z"/></g></svg>`;
+function gateScreen(){
+ const b=G.st==='in'||G.st==='error';
+ const t={check:'Checking your sign-in',in:'Sign in',open:'Opening',error:'Sign in'}[G.st];
+ const m=G.msg||{check:'<i class="gspin"></i>One moment.',in:'Use your Google account to open The Missing Piece.',open:'<i class="gspin"></i>One moment.',error:'Sign-in didn’t finish. Try again.'}[G.st];
+ return `<section class="tegate"><div class="tegate-card"><div class="tegate-brand">${PUZZLE(G.st==='check'||G.st==='open'?'loop':'drop')}<div><b>The Missing Piece</b><small>Youth mentoring · Built by Technically Enabled</small></div></div><h2>${t}</h2><p aria-live="polite">${m}</p>${b?`<button class="tegate-btn" data-a="gIn" id="gIn">${GOOGLE}<span>${G.st==='error'?'Try again':'Continue with Google'}</span></button>`:''}</div></section>`;
+}
+function gateWelcome(){
+ const n=String(G.user.displayName||G.user.email).split(/[\s@]/)[0],c=['#14532d','#d4a017','#2f7d5b','#e0b53a','#7aa98c','#b8860b'];
+ const w=document.createElement('div');w.className='tewel';w.id='tewel';w.setAttribute('role','status');
+ w.innerHTML=`<div class="tewel-card">${PUZZLE('snap')}<h2>Welcome, ${esc(n)}</h2><p>${G.exec?'Your executive view is ready.':'The sample demo is ready.'}</p><div class="tebits" aria-hidden="true">${Array.from({length:18},(_,i)=>{const a=i/18*6.283,r=120+(i%3)*45;return `<i style="background:${c[i%6]};--x:${Math.round(Math.cos(a)*r)}px;--y:${Math.round(Math.sin(a)*r)}px"></i>`}).join('')}</div></div>`;
+ document.body.append(w);const off=()=>w.remove();w.onclick=off;setTimeout(off,1900);
+}
+async function gLoad(){
+ const [{initializeApp},A,D]=await Promise.all([import(FBV+'/firebase-app.js'),import(FBV+'/firebase-auth.js'),import(FBV+'/firebase-firestore-lite.js')]);
+ const app=initializeApp(TE_FB,'te');G.mod={A,D};G.auth=A.getAuth(app);G.db=D.getFirestore(app);
+}
+async function gOpen(u,fresh){
+ G.user=u;G.st='open';G.msg='';render();
+ try{const s=await G.mod.D.getDoc(G.mod.D.doc(G.db,'tmp_exec','funding'));if(s.exists()){EXEC=JSON.parse(s.data().json);G.exec=true}}
+ catch(e){EXEC=null;G.exec=false}
+ G.ready=true;
+ if(!G.exec&&(S.session.user==='x1'||S.session.user==='dev'))S.session.user=null;
+ if(G.exec&&!S.session.user)S.session.user='x1';
+ render();if(fresh)gateWelcome();
+}
+function gStart(){
+ render();
+ const slow=setTimeout(()=>{if(G.st==='check'){G.msg='<i class="gspin"></i>Still checking. Your connection may be slow.';render()}},8000);
+ gLoad().then(()=>G.mod.A.onAuthStateChanged(G.auth,u=>{clearTimeout(slow);if(u&&!G.user)gOpen(u,G.fresh);else if(!u&&!G.busy){G.user=null;G.ready=false;G.exec=false;EXEC=null;G.st='in';G.msg='';render()}}))
+  .catch(()=>{clearTimeout(slow);G.st='error';G.msg='Google sign-in didn’t load. Check your connection and try again.';render()});
+}
+const gActs={
+ gIn(){ // the Google window has to open straight from the tap, or phones block it
+  if(!G.mod){location.reload();return}
+  const p=new G.mod.A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});G.fresh=true;
+  G.mod.A.signInWithPopup(G.auth,p).catch(e=>{G.fresh=false;const c=e&&e.code||'';G.st='error';G.msg=/popup-blocked/.test(c)?'Your browser blocked the Google window. Allow pop-ups for this site and try again.':/unauthorized-domain/.test(c)?'This address isn’t set up for sign-in yet.':'Sign-in didn’t finish. Try again.';render()});
+ },
+ gOut(){$('#toasts').innerHTML='';S.session.user=null;S.ui.dev.open=false;closeModal();EXEC=null;G.user=null;G.ready=false;G.exec=false;G.fresh=false;G.st='in';G.msg='';G.mod.A.signOut(G.auth).catch(()=>{});render()}
+};
+// ---------- Developer panel (TE-DEV-001 v1.1). Only the developer account ever gets this. ----------
+const DTABS=[['time','Time'],['roles','Roles'],['data','Data'],['features','Features'],['look','Look'],['system','System'],['checks','Checks']];
+function setPreview(d,why){S.clock.preview=d===realToday()?null:d;audit(S,(why||'Preview date set')+' → '+fmt(d));render()}
+function shiftDate(u,n){const d=now(S);setPreview(u==='m'?addMonths(d,n):u==='y'?addMonths(d,12*n):addDays(d,n),u==='m'?'Month step':u==='y'?'Year step':'Day step')}
+function renderDev(){
+ const root=$('#devroot');if(!root)return;
+ if(!S||!isDev(S)){root.innerHTML='';document.body.classList.remove('devopen');return}
+ const o=S.ui.dev.open,tab=S.ui.dev.tab;document.body.classList.toggle('devopen',o);
+ root.innerHTML=`${o?'':`<button class="devbtn" data-a="devOpen" aria-label="Open developer panel">${I('gear')} Developer</button>`}
+ <aside class="dpanel ${o?'open':''}" aria-label="Developer panel" ${o?'':'inert'}><div class="dh">${LOGO('#ffffff30')}<div class="sp"><b>Developer</b><br><span class="small" style="opacity:.75">Malachi Collins · ${BUILD}</span></div><button class="btn sm" data-a="devClose" aria-label="Close developer panel">${I('x')}</button></div>
+ <div class="dtabs" role="tablist">${DTABS.map(([k,l])=>`<button role="tab" class="${k===tab?'on':''}" data-a="devTab" data-t="${k}" aria-selected="${k===tab}">${l}</button>`).join('')}</div>
+ <div class="dbody" id="dbody">${(DP[tab]||DP.time)()}</div></aside>`;
+}
+const tog=(id,on,label,sub,a='flag')=>`<div class="trow"><div class="t"><b>${label}</b><span>${sub}</span></div><input type="checkbox" class="switch" id="${id}" data-a="${a}" data-k="${id.replace(/^\w+-/,'')}" ${on?'checked':''} aria-label="${esc(label)}"></div>`;
+const segd=(a,k,cur,opts)=>`<span class="seg">${opts.map(([v,l])=>`<button class="${String(cur)===String(v)?'on':''}" data-a="${a}" data-k="${k}" data-v="${v}">${l}</button>`).join('')}</span>`;
+const DP={
+ time(){
+  const d=now(S),y=yearOf(d),doy=diffDays(d,y+'-01-01'),len=diffDays((y+1)+'-01-01',y+'-01-01'),t=themeFor(d),seen=S.ui.monthsSeen.filter(x=>x.startsWith(y+'-')).length;
+  return `<dl class="kv"><dt>Role</dt><dd>${ROLE_NAME[roleOf(S)]} · ${esc(person(S.data,actorId(S)).display)}</dd><dt>Environment</dt><dd>Offline demo · sample data</dd><dt>Real date</dt><dd id="realDate">${fmt(realToday())}</dd><dt>Preview date</dt><dd id="previewDate">${S.clock.preview?fmt(d):'Off · showing today'}</dd></dl>
+  <div class="card" style="margin-top:14px;background:var(--accsoft);border-color:transparent"><div class="bigdate" id="devDate">${fmt(d,{weekday:'short',month:'long',day:'numeric',year:'numeric'})}</div><div class="muted" id="devTheme">${MONTHS[t.m-1]} · ${esc(t.title)}</div></div>
+  <label for="slider">Timeline · ${y}</label><input type="range" id="slider" min="0" max="${len-1}" value="${doy}" data-a="noop" aria-label="Timeline for ${y}">
+  <div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:6px"><button class="btn sm" style="padding:0 6px" data-a="step" data-u="m" data-n="-1" aria-label="Previous month">${I('left')}Month</button><button class="btn sm" style="padding:0 6px" data-a="step" data-u="d" data-n="-1" aria-label="Previous day">${I('left')}Day</button><button class="btn sm" style="padding:0 6px" data-a="step" data-u="d" data-n="1" aria-label="Next day">Day${I('right')}</button><button class="btn sm" style="padding:0 6px" data-a="step" data-u="m" data-n="1" aria-label="Next month">Month${I('right')}</button></div>
+  <div class="grid g2" style="margin-top:10px"><div><label for="datePick">Pick a date</label><input type="date" id="datePick" value="${d}"></div><div><label>Year</label><div class="row" style="flex-wrap:nowrap"><button class="btn sm" data-a="step" data-u="y" data-n="-1" aria-label="Previous year">−</button><b style="flex:1;text-align:center" id="devYear">${y}</b><button class="btn sm" data-a="step" data-u="y" data-n="1" aria-label="Next year">+</button></div></div></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" data-a="today" id="returnToday" ${S.clock.preview?'':'disabled'}>${I('clock')}Return to today</button><button class="btn" data-a="yearEnd">Jump to Dec 31</button></div>
+  <h3>Months · ${seen} of 12 checked in ${y}</h3><div class="months">${THEMES.map(x=>`<button class="${x.m===t.m?'on':''}" data-a="jumpMonth" data-m="${x.m}" title="${esc(x.title)}"><i style="background:${x.acc}"></i>${MON[x.m-1]}${S.ui.monthsSeen.includes(y+'-'+x.m)?' ✓':''}<br><span class="muted">${esc(x.title)}</span></button>`).join('')}</div>
+  <p class="note" style="margin-top:10px">Keys: [ and ] move a day · Shift+[ and ] move a month · T returns to today · \` opens or closes this panel. The device clock is never changed.</p>`},
+ roles(){
+  const cur=actorId(S),r=roleOf(S);
+  const groups=[['mentee','Mentee'],['mentor','Mentor'],['family','Family'],['partner','Partner'],['staff','Staff'],...(EXEC?[['executive','Executive']]:[])];
+  return `<p class="muted small">Switch who you see the app as. The preview date and sample work stay the same.</p>${groups.map(([k,l])=>{const ps=S.data.people.filter(p=>p.role===k);return `<div class="trow"><div class="t"><b>${l}</b><span>${ps.length} sample account${ps.length>1?'s':''}</span></div><select style="width:auto;max-width:52%" data-k="${k}" id="as-${k}" aria-label="${l} account">${ps.map(p=>`<option value="${p.id}" ${p.id===cur?'selected':''}>${esc(p.display)}</option>`).join('')}</select><button class="btn sm ${r===k?'pri':''}" data-a="viewAs" data-k="${k}" id="viewAs-${k}">${r===k?'Viewing':'View'}</button></div>`}).join('')}
+  <h3>Ordinary accounts</h3><p class="small muted">Signing in as any account other than the developer shows no developer panel, banner, preview date or shortcuts.</p><button class="btn" data-a="signout">${I('out')}Sign out to test an ordinary account</button>`},
+ data(){
+  const D=S.data,counts=[['People',D.people.length],['Conversations',D.threads.length],['Messages',D.threads.reduce((a,t)=>a+t.msgs.length,0)],['Family requests',D.familyRequests.length],['Submissions',D.submissions.length],['Milestones',D.milestones.length],['Saved items',Object.values(D.saved).reduce((a,v)=>a+v.length,0)],['Audit entries',D.audit.length]];
+  return `<dl class="kv">${counts.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}<dt>Seeded on</dt><dd>${fmt(S.seededOn)}</dd></dl>
+  <h3>Reset</h3><p class="small muted">Reset puts the sample records back. It does not change the preview date.</p><div class="row"><button class="btn" data-a="resetData" id="resetData">Reset sample data</button></div>
+  <h3>Snapshot</h3><div class="row"><button class="btn" data-a="snap">Save snapshot</button><button class="btn" data-a="restore" ${S.snapshot?'':'disabled'}>Restore${S.snapshot?' · '+fmtT(S.snapshot.at):''}</button></div>
+  <h3>Scenarios</h3><div class="grid" style="gap:8px"><button class="btn" data-a="scen" data-k="report">A youth reports a conversation</button><button class="btn" data-a="scen" data-k="family">A new family request</button><button class="btn" data-a="scen" data-k="empty">Show an empty resource category</button><button class="btn" data-a="scen" data-k="fresh">Fresh ordinary mentee account</button></div>
+  <h3>Move data</h3><div class="row"><button class="btn" data-a="expJson">${I('down')}Export JSON</button><button class="btn" data-a="copyJson">${I('copy')}Copy JSON</button></div><label for="impJson">Import JSON</label><textarea id="impJson" placeholder="Paste an export here"></textarea><button class="btn" data-a="impJson" style="margin-top:8px">Import</button>
+  <h3>Saving</h3>${tog('sys-autosave',S.sys.autosave,'Keep work in this browser','Saves the demo state on this device only','sys')}`},
+ features(){
+  const f=S.flags;return `<p class="muted small">Turn parts of the app on or off to see how each role is affected. Changes are logged.</p>
+  <div class="trow"><div class="t"><b>Help requests go to</b><span>The first question to settle</span></div>${segd('flagv','helpRoute',f.helpRoute,[['any','Any mentor'],['staff','Staff match']])}</div>
+  ${tog('flag-messaging',f.messaging,'Messaging','Youth, mentors and peers')}${tog('flag-peers',f.peers,'Peer connections','Youth connect with youth')}${tog('flag-safety',f.safety,'Block and report','In every youth conversation')}${tog('flag-saving',f.saving,'Saving resources','Bookmark jobs, guides and more')}${tog('flag-familyReq',f.familyReq,'Family requests','Rides, supplies, tutoring')}${tog('flag-attendanceEdit',f.attendanceEdit,'Partner attendance editing','Roster controls')}${tog('flag-exportTotals',f.exportTotals,'Totals export','Staff dashboard')}${tog('flag-themeEditor',f.themeEditor,'Theme editor','Staff preview of future months')}${tog('flag-artwork',f.artwork,'Monthly artwork','Hero pictures')}
+  <div class="row" style="margin-top:12px"><button class="btn" data-a="flagsReset">Reset features</button></div>`},
+ look(){const l=S.look;return `<div class="trow"><div class="t"><b>Theme</b><span>Light, dark or follow the device</span></div>${segd('lookv','theme',l.theme,[['system','Device'],['light','Light'],['dark','Dark']])}</div>
+  <div class="trow"><div class="t"><b>Text size</b><span>For reading checks</span></div>${segd('lookv','text',l.text,[['s','S'],['m','M'],['l','L']])}</div>
+  ${tog('look-contrast',l.contrast,'Higher contrast','Darker lines and gray text','look')}${tog('look-motion',l.motion,'Reduce motion','No slides or fades','look')}${tog('look-frame',l.frame,'Phone frame','Show the app at 390px on a big screen','look')}${tog('look-longTitle',l.longTitle,'Long theme title','Stress test for small screens','look')}
+  <div class="row" style="margin-top:12px"><button class="btn" data-a="lookReset">Reset look</button></div>`},
+ system(){const s=S.sys;return `<p class="muted small">Messages, reminders and notifications are simulated. Nothing is ever sent.</p>
+  <div class="trow"><div class="t"><b>Network delay</b><span>Slows every send</span></div>${segd('sysv','latency',s.latency,[[0,'None'],[600,'Short'],[2000,'Long']])}</div>
+  ${tog('sys-offline',s.offline,'Offline','Every send fails with a notice','sys')}${tog('sys-failNext',s.failNext,'Fail the next send','One-time error','sys')}${tog('sys-notify',s.notify,'Show simulated notifications','A note in place of a real alert','sys')}${tog('sys-showIds',s.showIds,'Show record ids','For bug reports','sys')}
+  <h3>Privileged actions log · ${S.data.audit.length}</h3><div class="log">${S.data.audit.slice(0,40).map(a=>`<div>${esc(a.at.replace('T',' '))} · ${esc(a.action)}${a.preview!==a.at.slice(0,10)?' · preview '+esc(a.preview):''}</div>`).join('')||'<div>No entries yet.</div>'}</div>`},
+ checks(){
+  const out=externalRequests(),inv=invariants(),mc=monthCheck(),res=S.ui.selfTest;
+  return `<dl class="kv"><dt>Build</dt><dd>${BUILD}</dd><dt>File</dt><dd>${(document.documentElement.outerHTML.length/1024).toFixed(0)} KB · one file</dd><dt>State size</dt><dd>${(JSON.stringify(S).length/1024).toFixed(1)} KB</dd><dt>Outside requests</dt><dd class="${out.length?'fail':'pass'}" id="outReq">${out.length?out.length+' found':'0 · none'}</dd></dl>
+  <h3>Self-check</h3><p class="small muted">Runs the round-one acceptance steps on a copy. Your sample work is not touched.</p><button class="btn pri" data-a="selfTest" id="runSelf">Run self-check</button>
+  ${res?`<div class="card" style="margin-top:10px" id="selfResults"><b class="${res.every(x=>x.ok)?'pass':'fail'}">${res.filter(x=>x.ok).length} of ${res.length} passed</b>${res.map(x=>`<div class="trow"><span class="${x.ok?'pass':'fail'}">${x.ok?'Pass':'Fail'}</span><div class="t"><b>${esc(x.name)}</b><span>${esc(x.detail)}</span></div></div>`).join('')}</div>`:''}
+  <h3>Totals agree</h3>${inv.map(x=>`<div class="trow"><span class="${x.ok?'pass':'fail'}">${x.ok?'Pass':'Fail'}</span><div class="t"><b>${esc(x.name)}</b><span>${esc(x.detail)}</span></div></div>`).join('')}
+  <h3>Calendar · 12 months</h3>${mc.map(x=>`<div class="trow"><span class="${x.ok?'pass':'fail'}">${x.ok?'Pass':'Fail'}</span><div class="t"><b>${MONTHS[x.m-1]}</b><span>${esc(x.title)}</span></div></div>`).join('')}
+  <div class="row" style="margin-top:12px"><button class="btn" data-a="copyDiag">${I('copy')}Copy diagnostics</button></div>`}
+};
+function externalRequests(){try{return performance.getEntriesByType('resource').map(e=>e.name).filter(n=>!/^(data|blob|file|about):/.test(n)&&!n.startsWith(location.origin))}catch(e){return[]}}
+function invariants(){const s=stats(S),D=S.data,w=D.workshops[0];return [
+ {name:'Attendance adds up',ok:s.present+s.absent+s.unknown===s.regs,detail:`${s.present} + ${s.absent} + ${s.unknown} = ${s.regs}`},
+ {name:'Active mentees counted once',ok:new Set(D.people.filter(p=>p.role==='mentee'&&p.active).map(p=>p.id)).size===s.active,detail:s.active+' distinct'},
+ {name:'Flagged matches the queue',ok:s.flagged===D.threads.filter(t=>t.report&&t.report.status==='open').length,detail:s.flagged+' waiting'},
+ {name:'Registrations kept apart from enrollment',ok:w.regs.some(r=>r[0]==='g'),detail:`${s.regMentees} enrolled + ${s.regs-s.regMentees} guests`}]}
+function monthCheck(){const y=yearOf(now(S));return THEMES.map(t=>{const got=themeFor(`${y}-${pad(t.m)}-15`);return {m:t.m,title:got.title,ok:got.title===CALENDAR[t.m-1]&&got.m===t.m}})}
+function selfTest(){
+ const keep=S;const r=[];const ck=(name,ok,detail)=>r.push({name,ok:!!ok,detail});
+ try{
+  const T=freshState();T.session.user='dev';T.session.viewAs='y1';T.clock.preview='2026-12-16';S=T;
+  let s=stats(T);ck('Start: 15 active, 15 registered',s.active===15&&s.regs===15,`${s.active} active · ${s.regs} registered`);
+  Act.createProfile(T,{name:'Test Youth',city:'Hartford',interests:['Art']});s=stats(T);ck('New profile makes 16',s.active===16,s.active+' active');
+  ck('Workshop starts 12 present, 1 absent, 2 not marked',s.present===12&&s.absent===1&&s.unknown===2,`${s.present}/${s.absent}/${s.unknown}`);
+  Act.saveAttendance(T,'w1',{y11:'present'},'p1');s=stats(T);ck('Marking one present gives 13 of 15 (87%)',s.present===13&&s.pct===87,`${s.present} of ${s.regs} · ${s.pct}%`);
+  Act.saveAttendance(T,'w1',{y11:'present'},'p1');s=stats(T);ck('Saving again keeps 13',s.present===13,s.present+' present');
+  const t=Act.askHelp(T,{from:'y1',mentor:'m1',topic:'Interview practice',text:'Help?'});Act.send(T,t.id,'m1','Here you go','g-interview');
+  const att=t.msgs.find(m=>m.attach);ck('Mentor reply shares a guide the youth can open',att&&RESOURCES.find(x=>x.id===att.attach).doc.length>50,att?'guide attached':'no guide');
+  Act.block(T,t.id,'y1');Act.report(T,t.id,'y1','Made me uncomfortable','');s=stats(T);ck('Report pauses messages and reaches staff',t.paused&&s.flagged===1&&!Act.send(T,t.id,'m1','hello'),'paused · '+s.flagged+' flagged');
+  Act.ackReport(T,t.id,'s1');ck('Staff acknowledgment leaves the block in place',t.blocked.includes('y1')&&t.report.status==='acknowledged','blocked: '+t.blocked.join(','));
+  const before=stats(T).openFamily;const fr=Act.familyRequest(T,{family:'f1',youth:'y1',type:'Transportation',when:'2026-12-20',area:'Hartford',note:'Ride'});ck('Family request adds one open',stats(T).openFamily===before+1,before+' → '+stats(T).openFamily);
+  Act.ackFamily(T,fr.id,'s1','Got it');ck('Family sees staff reply',fr.status==='acknowledged'&&fr.response==='Got it','acknowledged');
+  ck('December is Celebrate Youth Growth',themeFor('2026-12-16').title==='Celebrate Youth Growth','');
+  ck('July is Career Quest, October is Career Readiness',themeFor('2026-07-10').title==='Career Quest'&&themeFor('2026-10-10').title==='Career Readiness','');
+  const nx=addDays('2026-12-31',1);ck('Dec 31 → Jan 1 rolls the year and theme',nx==='2027-01-01'&&themeFor(nx).title==='Mentoring Month'&&yearOf(nx)===2027,nx);
+  ck('All 12 months match the calendar',THEMES.every((x,i)=>themeFor(`2027-${pad(i+1)}-01`).title===CALENDAR[i]),'12 of 12');
+  ck('December internships are empty',resFor(12,'mentee').filter(x=>x.cat==='internships').length===0,'0 items');
+  Act.save(T,'y1','g-giving');Act.save(T,'y1','g-giving');ck('Saving twice keeps one copy',T.data.saved.y1.filter(x=>x==='g-giving').length===1,'1 copy');
+  T.session.user='y1';T.session.viewAs=null;ck('An ordinary account gets no developer access or preview date',!isDev(T)&&now(T)===realToday(),'mentee sees '+fmt(now(T)));
+  ck('No outside requests',externalRequests().length===0,externalRequests().length+' found');
+ }catch(e){ck('Self-check crashed',false,String(e))}
+ S=keep;return r;
+}
+const DH={
+ devOpen(){S.ui.dev.open=true;renderDev();persist()},devClose(){S.ui.dev.open=false;renderDev();persist()},
+ devTab(e){S.ui.dev.tab=e.dataset.t;renderDev();persist()},
+ noop(){},
+ step(e){shiftDate(e.dataset.u,+e.dataset.n)},
+ yearEnd(){setPreview(yearOf(now(S))+'-12-31','Jump to year end')},
+ jumpMonth(e){const d=now(S);setPreview(`${yearOf(d)}-${pad(+e.dataset.m)}-01`,'Jump to month')},
+ viewAs(e){const k=e.dataset.k,id=$('#as-'+k).value;S.session.viewAs=id;S.ui.thread=null;S.ui.att={};audit(S,'View as '+person(S.data,id).display+' ('+k+')');render();toast('Viewing as '+person(S.data,id).display+' · date kept: '+fmt(now(S)))},
+ resetData(){modal(`${mh('Reset sample data?','Puts every sample record back the way it started. Your preview date, features and look stay as they are.')}<div class="mf"><button class="btn" data-a="close">Cancel</button><button class="btn pri" data-a="resetYes" id="resetYes">Reset</button></div>`)},
+ resetYes(){const t=realToday();S.data=seedData(t);S.seededOn=t;S.ui.att={};S.ui.thread=null;S.ui.selfTest=null;audit(S,'Sample data reset');closeModal();render();toast('Sample data reset · preview date kept')},
+ snap(){S.snapshot={at:realToday()+'T'+new Date().toTimeString().slice(0,5),data:clone(S.data)};audit(S,'Snapshot saved');renderDev();toast('Snapshot saved');persist()},
+ restore(){S.data=clone(S.snapshot.data);audit(S,'Snapshot restored');render();toast('Snapshot restored')},
+ scen(e){const k=e.dataset.k;
+  if(k==='report'){const t=Act.askHelp(S,{from:'y3',mentor:'m2',topic:'Practice times',text:'When is practice?'});Act.send(S,t.id,'m2','Message me your phone number.');Act.block(S,t.id,'y3');Act.report(S,t.id,'y3','Asked for personal information','');audit(S,'Scenario: report');S.session.viewAs='s1';S.ui.route.s1='queue'}
+  if(k==='family'){Act.familyRequest(S,{family:'f1',youth:'y1',type:'Transportation',when:addDays(now(S),2),area:'Hartford',note:'Ride to the giving drive.'});audit(S,'Scenario: family request');S.session.viewAs='s1';S.ui.route.s1='queue'}
+  if(k==='empty'){setPreview(yearOf(now(S))+'-12-10','Scenario: empty category');S.session.viewAs='y1';S.ui.route.y1='resources';S.ui.resCat='internships'}
+  if(k==='fresh'){audit(S,'Scenario: fresh ordinary account');S.session.user=null;S.ui.dev.open=false;render();newProfileModal();return}
+  render();toast('Scenario ready')},
+ async expJson(){const ok=await saveFile('tmp-demo-state-'+now(S)+'.json',JSON.stringify(S.data,null,1));toast(ok?'Export started':'Download blocked here. Use Copy JSON.')},
+ copyJson(){copyText(JSON.stringify(S.data))},
+ impJson(){try{const v=JSON.parse($('#impJson').value);if(!v||v.v!==1||!Array.isArray(v.people))throw 0;S.data=v;if(!person(v,'x1'))v.people.splice(-1,0,{...XPERSON});audit(S,'Data imported');render();toast('Imported')}catch(e){toast('That isn’t a demo export.')}},
+ flag(e){S.flags[e.dataset.k]=e.checked;audit(S,'Feature '+e.dataset.k+(e.checked?' on':' off'));render()},
+ flagv(e){S.flags[e.dataset.k]=e.dataset.v;audit(S,'Help route: '+e.dataset.v);render()},
+ flagsReset(){S.flags={...DEFAULT_FLAGS};audit(S,'Features reset');render()},
+ look(e){S.look[e.dataset.k]=e.checked;render()},
+ lookv(e){S.look[e.dataset.k]=e.dataset.v;render()},
+ lookReset(){S.look={...DEFAULT_LOOK};render()},
+ sys(e){S.sys[e.dataset.k]=e.checked;audit(S,'System '+e.dataset.k+(e.checked?' on':' off'));if(e.dataset.k==='autosave'&&!e.checked){try{localStorage.removeItem(KEY)}catch(x){}}render()},
+ sysv(e){S.sys[e.dataset.k]=+e.dataset.v;render()},
+ selfTest(){S.ui.selfTest=selfTest();audit(S,'Self-check run: '+S.ui.selfTest.filter(x=>x.ok).length+' of '+S.ui.selfTest.length+' passed');renderDev();persist()},
+ copyDiag(){const r=S.ui.selfTest||[];copyText([BUILD,'Real '+realToday()+' · preview '+(S.clock.preview||'off'),'Outside requests: '+externalRequests().length,...invariants().map(x=>(x.ok?'PASS ':'FAIL ')+x.name+' · '+x.detail),...monthCheck().map(x=>(x.ok?'PASS ':'FAIL ')+MONTHS[x.m-1]+' · '+x.title),...r.map(x=>(x.ok?'PASS ':'FAIL ')+x.name+' · '+x.detail)].join('\n'))}
+};
+document.addEventListener('input',ev=>{const e=ev.target;if(e.id==='slider'&&isDev(S)){const y=yearOf(now(S));const d=addDays(y+'-01-01',+e.value);S.clock.preview=d===realToday()?null:d;render({keepDev:true})}});
+document.addEventListener('change',ev=>{const e=ev.target;if(e.id==='datePick'&&e.value&&isDev(S))setPreview(e.value,'Date picked');if(e.id==='slider'&&isDev(S)){audit(S,'Timeline dragged → '+fmt(now(S)));render();const n=$('#slider');n&&n.focus()}});
+
+// ---------- Start ----------
+function start(d){
+ S=(d&&d.data&&d.data.v===1)?d:(loadSaved()||freshState());
+ if(!person(S.data,'x1'))S.data.people.splice(-1,0,{...XPERSON});
+ const f=freshState();S.flags={...DEFAULT_FLAGS,...S.flags};S.look={...DEFAULT_LOOK,...S.look};S.sys={...DEFAULT_SYS,...S.sys};S.ui={...f.ui,...S.ui,dev:{...f.ui.dev,...(S.ui||{}).dev}};S.clock=S.clock||{preview:null};
+ if(G.on){gStart();return}
+ render();
+}
+try{window.claude&&window.claude.hot&&window.claude.hot.ready?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{})}catch(e){start({})}
+// Read-only hook for the automated test run.
+window.__tmpTest={stats:()=>clone(stats(S)),now:()=>now(S),role:()=>roleOf(S),isDev:()=>isDev(S),build:BUILD,pdf:()=>actionPdf(),openings:()=>!EXEC?[]:EXEC.openings.map(o=>({id:o.id,...xStatus(o),when:xWhen(o)}))};
+
+})();
+</script>
 </body>
 </html>
