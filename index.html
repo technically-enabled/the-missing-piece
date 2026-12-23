@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Missing Piece</title>
-<meta name="claude:search" content="An interactive mentoring app prototype for a youth program, with sample data. People sign in as a mentee, mentor, family, workshop partner or staff member to message, request help, browse monthly resources, take attendance and read program totals. A developer panel previews any date and controls roles, data, features, look and checks. Also called a mentoring platform mockup or youth program portal.">
+<meta name="claude:search" content="An interactive mentoring app prototype for a youth program, with sample data. People sign in as a mentee, mentor, family, workshop partner or staff member to message, request help, browse monthly resources, take attendance and read program totals. An executive view tracks funding openings in a list or calendar, lists funders with how to apply and past winners, and keeps an action log that saves as a PDF. A developer panel previews any date and controls roles, data, features, look and checks. Also called a mentoring platform mockup or youth program portal.">
 <meta name="robots" content="noindex, nofollow">
-<meta name="build" content="TMP-R2 · v0.2.0">
+<meta name="build" content="TMP-R4 · v0.4.0">
 <style>
 :root{color-scheme:light dark;
  --bg:light-dark(#ffffff,#0f1114);--card:light-dark(#ffffff,#171a1f);--soft:light-dark(#f3f4f1,#1d2127);
@@ -245,6 +245,110 @@ input[type=range]{padding:0;min-height:44px;border:0;background:none;accent-colo
 .msel-foot{display:flex;gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px}
 @container app (max-width:760px){.acts{grid-template-columns:minmax(0,1fr)}.act{min-height:60px}.mpill .mt{display:none}.mpill .ms{display:inline}}
 
+/* Round 3: Executive view (openings, funders, action log) */
+:root{--poss:light-dark(#d98a00,#fbbf24);--weak:light-dark(#9aa1ad,#6b7280)}
+.xf.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.xrow{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:12px 4px;cursor:pointer;color:var(--ink);min-height:64px}
+.xrow:hover{background:var(--soft)}
+.xrow .sp b{display:block;line-height:1.3}
+.xrow .sp small{color:var(--muted);font-size:.85rem}
+.xd{width:52px;flex:none;border-radius:12px;background:var(--accsoft);color:var(--acct);text-align:center;padding:5px 0 6px;line-height:1.1}
+.xd small{display:block;font-size:.72rem;font-weight:700}.xd b{font-size:1.25rem}
+.xd.last{background:none;border:1.5px dashed var(--line);color:var(--muted)}
+.xd.any{background:color-mix(in srgb,var(--ok) 13%,var(--card));color:var(--ok);display:grid;place-items:center;height:48px;padding:0}
+.xd.none{background:var(--soft);color:var(--muted);display:grid;place-items:center;height:48px;padding:0}
+.xst{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.fit{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;white-space:nowrap}
+.fit i{width:10px;height:10px;border-radius:50%;flex:none}
+.fit.strong i{background:var(--ok)}.fit.possible i{background:var(--poss)}.fit.weak i{background:var(--weak)}
+.xf{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end;margin-top:18px}
+.xf label{margin:0 0 6px}
+details.xg{margin-top:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:0 14px}
+details.xg>summary{cursor:pointer;font-weight:700;min-height:54px;display:flex;align-items:center;gap:10px;list-style:none}
+details.xg>summary::-webkit-details-marker{display:none}
+details.xg>summary .ico{transition:transform .15s}details.xg[open]>summary .ico{transform:rotate(180deg)}
+.xcard{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:10px}
+.xcard:hover{border-color:var(--acc)}
+.xcard .open{background:none;border:0;padding:0;text-align:left;cursor:pointer;color:var(--ink);display:flex;gap:12px;align-items:flex-start;font-weight:700;line-height:1.3}
+.xcard .open::after{content:"";position:absolute;inset:0;border-radius:var(--r)}
+.xcard .inf{position:relative;z-index:2}
+.xcard .meta{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;color:var(--muted);margin-top:auto}
+.inf{width:32px;height:32px;border-radius:50%;border:0;background:none;color:var(--muted);display:inline-grid;place-items:center;cursor:pointer;padding:0;margin:-6px 0}
+.inf .g{width:20px;height:20px;border-radius:50%;border:1.8px solid currentColor;display:grid;place-items:center;font:700 .78rem/1 Georgia,serif}
+.tip{display:none;position:absolute;z-index:6;left:10px;right:10px;top:calc(100% - 44px);background:#15171c;color:#fff;border-radius:12px;padding:10px 12px;font-size:.86rem;line-height:1.4;box-shadow:0 10px 30px rgb(0 0 0/.3)}
+.inf:hover~.tip,.inf:focus-visible~.tip,.inf[aria-expanded=true]~.tip,.fitrow:has(.inf:hover)~.tip,.fitrow:has(.inf[aria-expanded=true])~.tip{display:block}
+.xbar{display:grid;grid-template-columns:12.5em minmax(0,1fr) 2em;gap:12px;align-items:center;width:100%;border:0;background:none;color:var(--ink);padding:5px 6px;border-radius:10px;cursor:pointer;text-align:left;font-size:.92rem}
+.xbar:hover{background:var(--soft)}.xbar.on{background:var(--accsoft)}
+.xbar .tr{display:flex;gap:2px;height:20px}
+.xbar .tr i{display:block;height:100%;border-radius:4px}
+.xbar .tr .strong{background:var(--ok)}.xbar .tr .possible{background:var(--poss)}.xbar .tr .weak{background:var(--weak)}.xbar .tr .one{background:#2563eb}
+.months.xm{grid-template-columns:repeat(12,minmax(0,1fr));margin-top:16px}
+.xm button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;min-height:92px;font-size:.82rem}
+.xm button .c{width:70%;background:var(--acc);border-radius:5px 5px 2px 2px;min-height:2px}
+.xm button .c.z{background:var(--line)}
+.xcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.xcal>*{background:var(--card);padding:6px;min-height:84px;font-size:.8rem}
+.xcal .dn{min-height:0;font-weight:700;color:var(--muted);text-align:center;padding:8px 2px}
+.xcal .off{background:var(--soft)}
+.xcal .td .n{background:var(--acc);color:#fff;border-radius:999px;padding:1px 7px}
+.xev{display:block;width:100%;text-align:left;border:0;border-radius:7px;padding:3px 6px;margin-top:4px;font-size:.76rem;font-weight:600;line-height:1.25;cursor:pointer;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.xev.due{background:var(--acc);color:#fff}.xev.opn{background:var(--accsoft);color:var(--acct);outline:1.5px solid var(--acct);outline-offset:-1.5px}.xev.last{background:none;color:var(--muted);outline:1.5px dashed var(--muted);outline-offset:-1.5px}
+.xkey{display:flex;gap:14px;flex-wrap:wrap;font-size:.82rem;color:var(--muted);margin-top:10px}
+.xkey i{display:inline-block;width:14px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.xsteps{list-style:none;margin:0;padding:0;counter-reset:s}
+.xsteps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.xsteps li:first-child{border-top:0}
+.xsteps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--accsoft);color:var(--acct);font-weight:700;display:grid;place-items:center;font-size:.88rem}
+.xsteps a,.xl{display:inline-flex;gap:6px;align-items:center;font-weight:600;margin-top:4px;min-height:32px;overflow-wrap:anywhere}
+.xsteps a svg,.xl svg{width:15px;height:15px}
+.xdates{display:grid;gap:8px;margin:14px 0}
+.xdate{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:10px 12px;flex-wrap:wrap}
+.xdate.sel{border-color:var(--acc);background:var(--accsoft)}
+.xdate .sp{flex:1 1 200px}
+.xwin{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:11px 0;border-top:1px solid var(--line)}
+.xwin:first-child{border-top:0}
+.xwin .a{font-weight:700;text-align:right;max-width:11em}
+.xwin small{color:var(--muted);font-size:.84rem;grid-column:1/-1}
+.modal .seg.full{display:flex;margin:14px 0 6px}.modal .seg.full button{flex:1 1 auto;padding:0 6px;font-size:.88rem;white-space:nowrap}
+.ty{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;padding:3px 10px 3px 4px;border-radius:999px;white-space:nowrap;background:var(--soft)}
+.ty .ib{width:22px;height:22px;border-radius:50%}.ty .ib svg{width:13px;height:13px}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.modal ul.pl{margin:6px 0;padding-left:20px}.modal ul.pl li{margin:6px 0}
+@container app (max-width:760px){
+ .xf{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.xf .seg{grid-column:1/-1;display:flex}.xf .seg button{flex:1}
+ .xrow{gap:12px;flex-wrap:wrap}.xrow .sp{flex:1 1 calc(100% - 70px)}.xst{flex:1 1 100%;flex-direction:row;align-items:center;padding-left:64px;margin-top:-6px;flex-wrap:wrap;gap:4px 8px}
+ .xbar{grid-template-columns:9em minmax(0,1fr) 1.6em;font-size:.86rem;min-height:36px}
+ .months.xm{gap:3px}.xm button{padding:3px 1px;font-size:.72rem;min-height:80px}
+ .xcal>*{min-height:50px;padding:4px 2px;text-align:center}
+ .xev{font-size:0;height:9px;padding:0;margin-top:3px;pointer-events:none}
+}
+/* one sign-in screen for everyone */
+.tegate{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:24px 16px;overflow:auto;background:radial-gradient(circle at 82% -10%,rgba(212,160,23,.28),transparent 42%),linear-gradient(160deg,#0b3a1f 0%,#14532d 58%,#0c4223 100%)}
+.tegate-card{width:100%;max-width:430px;background:var(--card);color:var(--ink);border-radius:18px;padding:24px 22px 20px;box-shadow:0 24px 70px rgba(5,25,12,.45);animation:tepop .45s cubic-bezier(.2,1.4,.4,1)}
+.tegate-brand{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.tegate-brand b{display:block;font-size:1.15rem;font-weight:800;line-height:1.15}
+.tegate-brand small{color:var(--muted);font-size:.8rem}
+.tegate h2{font-size:1.4rem;margin:0 0 6px}.tegate p{margin:0 0 12px;color:var(--muted)}
+.tegate-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:1rem;cursor:pointer}
+.tegate-btn:hover{background:var(--soft)}
+.pz{width:64px;height:64px;flex:none;overflow:visible}
+.pz .mp{transform-box:fill-box;transform-origin:50% 50%}
+.pz.drop .mp{animation:tedrop .7s .15s cubic-bezier(.2,1.4,.4,1) both}
+.pz.loop .mp{animation:teloop 1.5s ease-in-out infinite}
+.pz.snap .mp{animation:tedrop .6s .1s cubic-bezier(.2,1.5,.4,1) both}
+.gspin{display:inline-block;width:15px;height:15px;border-radius:50%;border:2px solid var(--line);border-top-color:#14532d;vertical-align:-2px;margin-right:8px;animation:tespin .8s linear infinite}
+.tewel{position:fixed;inset:0;z-index:210;display:grid;place-items:center;padding:20px;background:rgba(6,24,13,.72);animation:tefade .2s ease;cursor:pointer}
+.tewel-card{position:relative;overflow:hidden;width:100%;max-width:420px;padding:32px 26px 26px;border-radius:26px;background:var(--card);color:var(--ink);text-align:center;animation:tepop .45s cubic-bezier(.2,1.4,.4,1)}
+.tewel .pz{width:112px;height:112px;margin:0 auto 12px;display:block}.tewel h2{font-size:1.8rem;margin:0 0 4px;overflow-wrap:anywhere}.tewel p{margin:0;color:var(--muted)}
+.tebits{position:absolute;inset:0;pointer-events:none}
+.tebits i{position:absolute;left:50%;top:34%;width:10px;height:10px;border-radius:3px;opacity:0;animation:teburst .9s .55s ease-out forwards}
+@keyframes tedrop{from{transform:translate(46px,-46px) rotate(50deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes teloop{0%,100%{transform:none}50%{transform:translate(12px,12px) rotate(12deg)}}
+@keyframes tepop{from{transform:scale(.86);opacity:0}to{transform:none;opacity:1}}
+@keyframes tefade{from{opacity:0}}
+@keyframes tespin{to{transform:rotate(360deg)}}
+@keyframes teburst{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(220deg)}}
+@media (prefers-reduced-motion:reduce){.tegate-card,.pz .mp,.tewel,.tewel-card,.gspin{animation:none!important}.tebits{display:none}}
 </style>
 </head>
 <body>
@@ -319,6 +423,7 @@ const INTERESTS=['Coding','Music','Basketball','Art','Writing','Cars','Business'
 const COLORS=['#0f766e','#7c3aed','#be185d','#1d4ed8','#b45309','#15803d','#9a3412','#0e7490','#4338ca','#a21caf'];
 
 // ---------- Sample data (fictional) ----------
+const XPERSON={id:'x1',role:'executive',name:'Executive view',display:'Executive view',title:'Funding',color:'#14532d'};
 function seedData(today){
  const d=n=>addDays(today,n);
  const ppl=[];
@@ -348,6 +453,7 @@ function seedData(today){
  ppl.push({id:'f3',role:'family',name:'Rosa Ortiz',display:'Ortiz family',city:'East Hartford',youth:['y7'],color:'#9a3412',sample:true});
  ppl.push({id:'p1',role:'partner',name:'Kim Alvarez',display:'Kim Alvarez',org:'CareerQuest host (sample)',city:'Hartford',color:'#4338ca',sample:true});
  ppl.push({id:'s1',role:'staff',name:'Tasha Greene',display:'Tasha Greene',title:'Program coordinator (sample)',color:'#15803d',sample:true});
+ ppl.push({...XPERSON});
  ppl.push({id:'dev',role:'developer',name:'Malachi Collins',display:'Malachi Collins',title:'Developer · Technically Enabled',color:'#15171c'});
  const regs=['y1','y2','y3','y4','y5','y6','y7','y8','y9','y10','y11','y12','y13','g1','g2'];
  const att={};regs.forEach(r=>att[r]='present');att.y8='absent';att.y11='unknown';att.y12='unknown';
@@ -432,7 +538,7 @@ const IP={
 const I=(n,cls='ico')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IP[n]||''}"/></svg>`;
 const KIND_ICON={jobs:'brief',internships:'star',guides:'book',quotes:'chat',community:'heart'};
 const KIND_C={jobs:'c0',internships:'c1',guides:'c2',quotes:'c4',community:'c3'};
-const ROLE_I={mentee:['user','c2'],mentor:['chat','c1'],family:['home','c3'],partner:['brief','c0'],staff:['shield','c4']};
+const ROLE_I={mentee:['user','c2'],mentor:['chat','c1'],family:['home','c3'],partner:['brief','c0'],staff:['shield','c4'],executive:['chart','c0']};
 const SRC_I={staff:['shield','c0'],mentor:['chat','c1'],partner:['brief','c3']};
 
 function art(name,A,B){
@@ -473,7 +579,7 @@ const uid=p=>p+Math.random().toString(36).slice(2,8);
 const clone=o=>JSON.parse(JSON.stringify(o));
 
 // ---------- State ----------
-const BUILD='TMP-R2 · v0.2.0';
+const BUILD='TMP-R4 · v0.4.0';
 const DEFAULT_FLAGS={messaging:true,peers:true,helpRoute:'any',saving:true,familyReq:true,safety:true,attendanceEdit:true,exportTotals:true,artwork:true,themeEditor:true};
 const DEFAULT_LOOK={theme:'system',text:'m',contrast:false,motion:false,frame:false,longTitle:false};
 const DEFAULT_SYS={latency:0,offline:false,failNext:false,notify:true,showIds:false,autosave:true};
@@ -557,7 +663,7 @@ function loadSaved(){try{const v=JSON.parse(localStorage.getItem(KEY)||'null');i
 // ---------- Small UI helpers ----------
 const $=q=>document.querySelector(q);
 const av=(p,sz)=>p?`<span class="av" style="background:${p.color||'#555'}${sz?`;width:${sz}px;height:${sz}px`:''}">${esc((p.display||p.name||'?').replace(/^(Ms\.|Coach)\s/,'').split(' ').map(w=>w[0]).join('').slice(0,2))}</span>`:'';
-const ROLE_NAME={mentee:'Mentee',mentor:'Mentor',family:'Family',partner:'Partner',staff:'Staff',developer:'Developer'};
+const ROLE_NAME={mentee:'Mentee',mentor:'Mentor',family:'Family',partner:'Partner',staff:'Staff',executive:'Executive',developer:'Developer'};
 const VIS={self:'Only you',family:'You, your family, mentors and staff',mentors:'You, your mentors and staff',network:'Everyone in the program network',private:'You and program staff'};
 const SRC={staff:'Staff',mentor:'Mentors',partner:'Partners'};
 const ex='<span class="tag ex">Example</span>';
@@ -592,23 +698,12 @@ function msel(id,opts,sel,ph='Pick any'){
 }
 const mselVals=id=>[...document.querySelectorAll('#'+id+' .msel-list input:checked')].map(i=>i.value);
 function mselSync(id){const w=document.getElementById(id);if(!w)return;const v=mselVals(id),b=w.querySelector('.msel-btn');b.querySelector('.v').textContent=mselText(v,w.dataset.ph);let n=b.querySelector('.n');if(v.length){if(!n){n=document.createElement('span');n.className='n';b.insertBefore(n,b.lastElementChild)}n.textContent=v.length}else n&&n.remove()}
-function mselClose(id){const w=document.getElementById(id);if(!w)return;const p=w.querySelector('.msel-pop');if(p.hidden)return;p.hidden=true;w.querySelector('.msel-btn').setAttribute('aria-expanded','false');if(id==='netF'){S.ui.netFilter=mselVals('netF');render()}}
+function mselClose(id){const w=document.getElementById(id);if(!w)return;const p=w.querySelector('.msel-pop');if(p.hidden)return;p.hidden=true;w.querySelector('.msel-btn').setAttribute('aria-expanded','false');if(id==='netF'){S.ui.netFilter=mselVals('netF');render()}else if(XMS[id]){xUI()[XMS[id]]=mselVals(id);render()}}
 
 // ---------- Developer sign-in (TE-DEV-001: named developer, same sign-in screen) ----------
-// On the hosted site the developer view opens only after Google sign-in with an allowed email.
-// Emails are kept as SHA-256 hashes so the addresses are not written in the page.
-// Anywhere else (this file opened on a computer, or the private Claude preview) it opens as a local preview.
+// The hosted site opens with one Google sign-in. Anywhere else (this file on a computer, or the private Claude preview) it opens as a local preview.
 const HOSTED=['tmp.thebiggercanvas.com'];
 const isHosted=()=>HOSTED.includes(location.hostname);
-const DEV_HASHES=['d80b3f1ff95fb1b83a316387b1fff509f298eee034e0f85ef2194034cb54c0be','b004966c2b570c5bd4a0e99291cb163ca7a502ac1e5ed31777c120a0356b6ca5'];
-const FB={apiKey:'AIzaSyD768mgoQJ_2X01Zky_12AVOGw7Ut6jiUQ',authDomain:'lead-software-beta.firebaseapp.com',projectId:'lead-software-beta',appId:'1:32132815276:web:a9d1ff923cb3e94e9a8209'};
-let fbA=null,fbAuth=null;
-async function fbLoad(){if(fbAuth)return;const B='https://www.gstatic.com/firebasejs/12.4.0';const [{initializeApp},A]=await Promise.all([import(B+'/firebase-app.js'),import(B+'/firebase-auth.js')]);fbA=A;fbAuth=A.getAuth(initializeApp(FB,'tmp'))}
-async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-async function devAllowed(email){return DEV_HASHES.includes(await sha(String(email||'').trim().toLowerCase()))}
-async function devSignIn(){await fbLoad();const p=new fbA.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});const r=await fbA.signInWithPopup(fbAuth,p);const em=r.user.email;if(await devAllowed(em))return em;await fbA.signOut(fbAuth);const e=new Error('not allowed');e.code='tmp/not-allowed';e.email=em;throw e}
-async function devCheck(){await fbLoad();const u=await new Promise(res=>{const off=fbA.onAuthStateChanged(fbAuth,x=>{off();res(x)})});return !!(u&&await devAllowed(u.email))}
-async function devSignOut(){try{if(fbAuth)await fbA.signOut(fbAuth)}catch(e){}}
 
 // ---------- Navigation (menus stay the same every month) ----------
 const NAV={
@@ -616,7 +711,8 @@ const NAV={
  mentor:[['home','Home','home'],['messages','Messages','chat'],['resources','Resources','book'],['network','Network','people'],['profile','Profile','user']],
  family:[['home','Home','home'],['requests','Requests','inbox'],['resources','Support','book'],['profile','Profile','user']],
  partner:[['roster','Session roster','list']],
- staff:[['dashboard','Dashboard','chart'],['queue','Queue','inbox'],['people','People','people'],['themes','Themes','palette'],['resources','Resources','book']]
+ staff:[['dashboard','Dashboard','chart'],['queue','Queue','inbox'],['people','People','people'],['themes','Themes','palette'],['resources','Resources','book']],
+ executive:[['openings','Openings','cal'],['funders','Funders','people'],['actions','Action log','list']]
 };
 const route=()=>{const r=roleOf(S),k=S.ui.route[actorId(S)];return NAV[r].some(n=>n[0]===k)?k:NAV[r][0][0]};
 function badge(k){const st=stats(S),me=actorId(S),r=roleOf(S);
@@ -633,24 +729,24 @@ function render(o={}){
  R.style.fontSize={s:'15px',m:'16px',l:'18px'}[S.look.text];
  document.body.classList.toggle('hc',S.look.contrast);document.body.classList.toggle('rm',S.look.motion);document.body.classList.toggle('framed',isDev(S)&&S.look.frame);
  if(isDev(S)&&!S.ui.monthsSeen.includes(yearOf(d)+'-'+monthOf(d)))S.ui.monthsSeen.push(yearOf(d)+'-'+monthOf(d));
- $('#screen').innerHTML=S.session.user?shell():signIn();
+ $('#screen').innerHTML=G.on&&!G.ready?gateScreen():S.session.user?shell():signIn();
  if(o.keepDev){const set=(id,v)=>{const e=$('#'+id);if(e)e.textContent=v};set('devDate',fmt(d,{weekday:'short',month:'long',day:'numeric',year:'numeric'}));set('devTheme',MONTHS[t.m-1]+' · '+themeFor(d).title);set('previewDate',S.clock.preview?fmt(d):'Off · showing today');set('devYear',yearOf(d))}else renderDev();
  persist();
 }
 
 function signIn(){
  const t=themeNow();
- const accts=[['y1','Youth in the program'],['m1','Program mentor'],['f1','Parent of Jordan'],['p1','CareerQuest host'],['s1','Program staff']];
+ const accts=(G.exec?[['x1','Openings, funders and action log']]:[]).concat([['y1','Youth in the program'],['m1','Program mentor'],['f1','Parent of Jordan'],['p1','CareerQuest host'],['s1','Program staff']]);
  return `<div class="signin">
  <section class="left"><div class="brand">${LOGO('rgba(255,255,255,.22)')}<span>The Missing Piece</span></div>
   <div><div class="mo" style="opacity:.85;font-weight:700">${MONTHS[t.m-1]} ${t.year}</div><h1 style="color:#fff">${esc(t.title)}</h1><p style="opacity:.92">${esc(t.goal)}</p></div>
   <div class="art">${art(t.art,t.acc,t.acc2)}</div></section>
  <section class="right">
-  <h2 style="font-size:1.6rem">Sign in</h2>
-  <div class="alert">${I('lock')}<div><b>Simulated sign-in.</b> No passwords. Every account and record here is fictional sample data for review.</div></div>
+  <h2 style="font-size:1.6rem">${G.on?'Choose a view':'Sign in'}</h2>
+  <div class="alert">${I('lock')}<div>${G.on?'<b>Signed in as '+esc(G.user.email)+'.</b> ':'<b>Simulated sign-in.</b> No passwords. '}People and program records are fictional sample data.${G.exec?' The Executive view holds real funding research.':''}</div></div>
   <div class="grid" style="gap:10px">${accts.map(([id,sub])=>{const p=person(S.data,id);return `<button class="acct" data-a="signin" data-id="${id}">${av(p)}<span class="sp"><b>${esc(p.display)}</b><br><span class="muted small">${ROLE_NAME[p.role]} · ${sub}</span></span>${ib(ROLE_I[p.role][0],ROLE_I[p.role][1],1)}</button>`}).join('')}</div>
   <button class="btn" data-a="newProfile">${I('plus')} New here? Create a youth profile</button>
-  <div class="gate" id="devGateBox"><div class="row" style="flex-wrap:nowrap">${ib('lock')}<div class="sp"><b>Are you Malachi?</b><br><span class="small muted">Developer access with full demo controls.</span></div></div><button class="btn pri" data-a="devGate" id="devGate">${I('user')} ${isHosted()?'Sign in with Google':'Open developer view'}</button><span class="note">${isHosted()?'Only Malachi’s Google account opens this.':'Local preview: opens without Google here. On tmp.thebiggercanvas.com it asks for Google sign-in.'}</span></div>
+  ${G.on?`<button class="btn" data-a="gOut">${I('out')} Sign out</button>`:''}${G.on&&!G.exec?'':`<div class="gate" id="devGateBox"><div class="row" style="flex-wrap:nowrap">${ib('lock')}<div class="sp"><b>Are you Malachi?</b><br><span class="small muted">Developer access with full demo controls.</span></div></div><button class="btn pri" data-a="devGate" id="devGate">${I('user')} Open developer view</button><span class="note">${G.on?'Open to your account only.':'Local preview: opens without Google here. On tmp.thebiggercanvas.com it asks for Google sign-in.'}</span></div>`}
  </section></div>`;
 }
 
@@ -660,8 +756,8 @@ function shell(){
  const banner=dev?`<div class="pv" role="status">${I('gear')}<span><b>Developer view</b> · as ${esc(me.display)} (${ROLE_NAME[r].toLowerCase()})</span><span class="pill">${pv?'Previewing '+fmt(d):'Today · '+fmt(d)}</span><span class="sp"></span>${pv?`<button class="btn sm" data-a="today">Exit preview</button>`:''}</div>`:'';
  return `<div class="head">${banner}<header class="top"><div class="brand">${LOGO('var(--acc)')}<span class="wm">The Missing Piece</span></div><span class="mpill" title="This month’s theme"><i>${I('spark')}</i><span class="mt">${MON[t.m-1]} · ${esc(themeFor(d).title)}</span><span class="ms">${MON[t.m-1]}</span></span><span class="sp"></span>
  <div class="who">${av(me)}<span class="nm"><b>${esc(me.display)}</b><small>${ROLE_NAME[r]}${dev?' · viewed by developer':''}</small></span></div>
- <button class="btn ghost sm" data-a="signout" aria-label="Sign out">${I('out')}<span class="nm">Sign out</span></button></header></div>
- <div class="shell"><nav class="side" aria-label="Main">${NAV[r].map(([id,l,ic])=>`<button class="${id===k?'on':''}" data-a="go" data-r="${id}"><span class="ib">${I(ic)}</span><span class="sp">${l}</span>${badge(id)}</button>`).join('')}<p class="note">Sample data · fictional people and opportunities</p></nav>
+ <button class="btn ghost sm" data-a="signout" aria-label="${G.on?'Switch view':'Sign out'}">${I('out')}<span class="nm">${G.on?'Switch view':'Sign out'}</span></button></header></div>
+ <div class="shell"><nav class="side" aria-label="Main">${NAV[r].map(([id,l,ic])=>`<button class="${id===k?'on':''}" data-a="go" data-r="${id}"><span class="ib">${I(ic)}</span><span class="sp">${l}</span>${badge(id)}</button>`).join('')}<p class="note">${r==='executive'?'Real funding research, checked '+fmt(EXEC.asOf):'Sample data · fictional people and opportunities'}</p></nav>
  <main id="main">${view(r,k)}</main></div>
  <nav class="tabs" aria-label="Main">${NAV[r].map(([id,l,ic])=>`<button class="${id===k?'on':''}" data-a="go" data-r="${id}">${I(ic)}<span>${l}</span></button>`).join('')}</nav>`;
 }
@@ -671,7 +767,8 @@ function view(r,k){
   mentor:{home:mentorHome,messages:messages,resources:resources,network:network,profile:profile},
   family:{home:familyHome,requests:familyRequests,resources:resources,profile:profile},
   partner:{roster:roster},
-  staff:{dashboard:dashboard,queue:queue,people:people,themes:themes,resources:resources}};
+  staff:{dashboard:dashboard,queue:queue,people:people,themes:themes,resources:resources},
+  executive:{openings:openings,funders:funders,actions:actionlog}};
  return V[r][k]();
 }
 
@@ -870,8 +967,9 @@ const go=r=>{S.ui.route[actorId(S)]=r;S.ui.thread=r==='messages'?S.ui.thread:nul
 const H={
  scrim(e,ev){if(ev.target===e)closeModal()},
  close(){closeModal()},
- signin(e){if(e.dataset.id==='dev'&&isHosted())return H.devGate(e);$('#toasts').innerHTML='';S.session.user=e.dataset.id;S.session.viewAs=e.dataset.id==='dev'?(S.session.viewAs||'y1'):null;S.ui.thread=null;if(e.dataset.id==='dev'){audit(S,'Signed in as developer');if(innerWidth>1000)S.ui.dev.open=true}render()},
- signout(){$('#toasts').innerHTML='';if(isDev(S)){audit(S,'Signed out');devSignOut()}S.session.user=null;S.ui.dev.open=false;S.ui.thread=null;render()},
+ signin(e){if(e.dataset.id==='dev'&&G.on&&!G.exec)return;$('#toasts').innerHTML='';S.session.user=e.dataset.id;S.session.viewAs=e.dataset.id==='dev'?(S.session.viewAs||'y1'):null;S.ui.thread=null;if(e.dataset.id==='dev'){audit(S,'Signed in as developer');if(innerWidth>1000)S.ui.dev.open=true}render()},
+ signout(){$('#toasts').innerHTML='';if(isDev(S))audit(S,'Signed out');S.session.user=null;S.ui.dev.open=false;S.ui.thread=null;render()},
+ gIn:()=>gActs.gIn(),gOut:()=>gActs.gOut(),
  go(e){go(e.dataset.r)},
  today(){S.clock.preview=null;audit(S,'Returned to today');render();toast('Back to today: '+fmt(realToday()))},
  cta(e){CTA[e.dataset.act]?.()},
@@ -912,10 +1010,7 @@ const H={
  mselClear(e){const id=e.dataset.id;document.querySelectorAll('#'+id+' .msel-list input').forEach(i=>i.checked=false);mselSync(id)},
  mselDone(e){mselClose(e.dataset.id)},
  async devGate(e){
-  if(!isHosted()){$('#toasts').innerHTML='';S.session.user='dev';S.session.viewAs=S.session.viewAs||'y1';S.ui.thread=null;audit(S,'Signed in as developer (local preview)');if(innerWidth>1000)S.ui.dev.open=true;render();return}
-  const b=$('#devGate');if(b){b.disabled=true;b.textContent='Opening Google sign-in…'}
-  try{const em=await devSignIn();S.session.user='dev';S.session.viewAs=S.session.viewAs||'y1';S.session.devEmail=em;audit(S,'Signed in as developer with Google');if(innerWidth>1000)S.ui.dev.open=true;render()}
-  catch(err){render();if(err&&err.code==='tmp/not-allowed')modal(`${mh('Developer access only')}<p>Only Malachi’s Google account opens the developer view. You signed in as <b>${esc(err.email||'another account')}</b>, and you’ve been signed out of it here.</p><p>Pick any sample account to look around.</p><div class="mf"><button class="btn pri" data-a="close">OK</button></div>`);else if(err&&/popup-closed|cancelled-popup/.test(err.code||''))toast('Sign-in closed.');else if(err&&/popup-blocked/.test(err.code||''))toast('Your browser blocked the Google window. Allow pop-ups for this site and try again.');else if(err&&/unauthorized-domain/.test(err.code||''))toast('Google sign-in isn’t switched on for this address yet.');else toast('Couldn’t reach Google sign-in. Check the connection and try again.')}
+  if(G.on?G.exec:!isHosted()){$('#toasts').innerHTML='';S.session.user='dev';S.session.viewAs=S.session.viewAs||'y1';S.ui.thread=null;audit(S,'Signed in as developer');if(innerWidth>1000)S.ui.dev.open=true;render();return}
  }
 };
 // ---------- Monthly calls to action ----------
@@ -972,6 +1067,264 @@ document.addEventListener('keydown',ev=>{if(ev.key==='Escape'){const open=[...do
  if(!S||!isDev(S))return;const tg=ev.target.tagName;if(['INPUT','TEXTAREA','SELECT'].includes(tg)||ev.metaKey||ev.ctrlKey||ev.altKey)return;
  const k=ev.key;if(k==='['||k==='{'){shiftDate(ev.shiftKey||k==='{'?'m':'d',-1);ev.preventDefault()}else if(k===']'||k==='}'){shiftDate(ev.shiftKey||k==='}'?'m':'d',1);ev.preventDefault()}else if(k==='t'||k==='T'){H.today()}else if(k==='`'){S.ui.dev.open=!S.ui.dev.open;renderDev()}});
 
+let EXEC=null;
+// ---------- Round 3: Executive view (openings, funders, action log) ----------
+// EXEC holds real funding research, not sample data. Built from source/executive/build_data.py.
+const XT=['Government','Community foundation','Private foundation or trust','Bank','Company giving','Sports'];
+const XTI={'Government':['flag','c0'],'Community foundation':['people','c2'],'Private foundation or trust':['heart','c4'],'Bank':['shield','c3'],'Company giving':['brief','c1'],'Sports':['star','ok']};
+const XFIT=['Strong','Possible','Weak'];
+const XA=['Apply','Prepare','Administrative','Data collection','Reach out'];
+const XAI={'Apply':['send','c0'],'Prepare':['book','c1'],'Administrative':['list','c3'],'Data collection':['chart','c2'],'Reach out':['chat','c4']};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const xF=id=>EXEC.funders.find(f=>f.id===id);
+const xO=id=>EXEC.openings.find(o=>o.id===id);
+const xUI=()=>S.ui.exec||(S.ui.exec={view:'list',types:[],fits:[],fTypes:[],fFits:[],aTypes:[],month:null});
+const xEdits=()=>{if(!S.data.exec)S.data.exec={dates:{}};return S.data.exec.dates};
+const md=d=>fmt(d,{month:'short',day:'numeric'});
+const mdy=d=>fmt(d);
+const days=n=>n===1?'1 day':n+' days';
+// An opening with any date change applied.
+function xDate(o){const e=xEdits()[o.id];return e?{...o,start:e.start||null,end:e.end||null,c:'posted',edited:true}:o}
+function xStatus(o0){
+ const o=xDate(o0),t=now(S);
+ if(o.c==='any')return {k:'open',label:'Any time',tone:'ok',at:'0'};
+ if(o.c==='none')return {k:'none',label:'No date posted',tone:'',at:'9'};
+ if(o.c==='last')return {k:'last',label:yearOf(t)>2026?yearOf(t)+' date not posted':'2027 date not posted',tone:'',at:(o.start||o.end).slice(5)};
+ if(o.end&&t>o.end)return {k:'past',label:'Passed',tone:'',at:o.end};
+ if(o.start&&t<o.start)return {k:'soon',label:'Opens in '+days(diffDays(o.start,t)),tone:'',at:o.start};
+ if(o.start&&o.end)return {k:'open',label:'Open, closes in '+days(diffDays(o.end,t)),tone:'ok',at:o.end};
+ if(o.end){const n=diffDays(o.end,t);return {k:'soon',label:n?'Due in '+days(n):'Due today',tone:n<=30?'warn':'',at:o.end}}
+ return {k:'open',label:'Open, no closing date posted',tone:'ok',at:o.start};
+}
+function xWhen(o0){const o=xDate(o0);
+ if(o.c==='any')return 'Any time';if(o.c==='none')return 'Not posted';
+ const s=o.start,e=o.end,y=yearOf(e||s);
+ const r=s&&e?(s===e?md(s):md(s)+' to '+md(e))+', '+y:e?'Due '+mdy(e):'Opens '+mdy(s);
+ return o.c==='last'?'Last time: '+(e&&!s?mdy(e):r):r}
+const fitTag=f=>`<span class="fit ${f}"><i></i>${cap(f)} fit</span>`;
+const infBtn=(why,id)=>`<button class="inf" data-a="exWhy" aria-label="Why this fit: ${esc(why)}" aria-expanded="false"><span class="g">i</span></button>`;
+const xLink=(u,l)=>`<a class="xl" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${I('right')}<span>${esc(l)}</span></a>`;
+const host=u=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch(e){return u}};
+const xPass=(o,t,f)=>{const F=o.f&&xF(o.f);const ty=F?F.type:'Government',fi=F?cap(F.fit):null;return (!t.length||t.includes(ty))&&(!f.length||(fi&&f.includes(fi)))};
+
+// ---------- Openings ----------
+function xDateBox(o0){const o=xDate(o0),k=xStatus(o0);
+ if(o.c==='any')return `<span class="xd any">${I('check')}</span>`;
+ if(o.c==='none')return `<span class="xd none">${I('clock')}</span>`;
+ const d=k.k==='open'&&o.end?o.end:(k.k==='soon'&&o.start&&now(S)<o.start?o.start:(o.start&&o.c==='last'?o.start:(o.end||o.start)));
+ return `<span class="xd ${o.c==='last'?'last':''}"><small>${MON[monthOf(d)-1]}</small><b>${parse(d).getDate()}</b></span>`}
+function xRow(o0){const o=xDate(o0),k=xStatus(o0),f=o.f&&xF(o.f);
+ return `<button class="xrow" data-a="exOpen" data-id="${o.id}">${xDateBox(o0)}<span class="sp"><b>${esc(o.title)}</b><small>${esc(f?f.type:'Government')} · ${esc(xWhen(o0))}</small></span><span class="xst"><span class="tag ${k.tone}">${esc(k.label)}</span>${o.c==='check'?'<span class="tag warn">Check this date</span>':o.edited?'<span class="tag">Date changed by you</span>':''}${f?fitTag(f.fit):''}</span></button>`}
+function xNext(){const t=now(S);return EXEC.openings.filter(o=>{const x=xDate(o),f=o.f&&xF(o.f);return f&&f.fit!=='weak'&&x.end&&x.end>=t&&(x.c==='posted'||x.c==='check')}).sort((a,b)=>xDate(a).end.localeCompare(xDate(b).end))[0]}
+function xFilters(ids,a,b,extra=''){return `<div class="xf ${extra?'':'two'}"><div><label>Type of funder</label>${msel(ids[0],XT,a,'All types')}</div><div><label>Fit</label>${msel(ids[1],XFIT,b,'Any fit')}</div>${extra}</div>`}
+function openings(){
+ const u=xUI(),list=EXEC.openings.filter(o=>xPass(o,u.types,u.fits)),g={open:[],soon:[],last:[],none:[],past:[]};
+ list.forEach(o=>g[xStatus(o).k].push(o));
+ for(const k in g)g[k].sort((a,b)=>xStatus(a).at.localeCompare(xStatus(b).at));
+ g.open.sort((a,b)=>(xDate(a).c==='any')-(xDate(b).c==='any'));
+ const n=xNext();
+ const tile=(k,ic,c,l,s)=>`<button class="tile" data-a="exJump" data-k="${k}">${ib(ic,c,1)}<span>${l}</span><b>${g[k].length}</b><span>${s}</span></button>`;
+ const view=u.view==='cal'?calendar(list):`
+ <section class="sec" id="xg-open">${hd('check','Open now','','ok')}<div class="card list" style="padding:4px 14px">${g.open.map(xRow).join('')||'<p class="muted">Nothing matches these filters.</p>'}</div></section>
+ <section class="sec" id="xg-soon">${hd('cal','Coming up','','c0')}<div class="card list" style="padding:4px 14px">${g.soon.map(xRow).join('')||'<p class="muted">Nothing matches these filters.</p>'}</div></section>
+ <div class="sec" id="xg-last">${[['last','Date not posted yet, last round shown',g.last],['none','No date posted',g.none],['past','Passed',g.past]].filter(x=>x[2].length).map(([k,l,v])=>`<details class="xg" id="xd-${k}" ${u['o_'+k]?'open':''} data-k="${k}"><summary><span class="sp">${l}</span><span class="tag">${v.length}</span>${I('down2')}</summary><div class="list" style="padding-bottom:8px">${v.map(xRow).join('')}</div></details>`).join('')}</div>`;
+ return `<h1>Openings</h1>
+ <p class="muted" id="headline">${n?`Next deadline that could fit: <b style="color:var(--ink)">${esc(n.title)}</b>, ${md(xDate(n).end)}${xDate(n).c==='check'?' (check this date)':''}.`:'No dated openings ahead.'}</p>
+ <div class="tiles" style="margin-top:14px;grid-template-columns:repeat(3,minmax(0,1fr))">${tile('open','check','ok','Open now','or any time')}${tile('soon','cal','c0','Coming up','with a date')}${tile('last','clock','warn','Waiting','date not posted').replace(`<b>${g.last.length}</b>`,`<b>${g.last.length+g.none.length}</b>`)}</div>
+ ${xFilters(['xoT','xoF'],u.types,u.fits,`<span class="seg"><button class="${u.view==='list'?'on':''}" data-a="exView" data-v="list">List</button><button class="${u.view==='cal'?'on':''}" data-a="exView" data-v="cal">Calendar</button></span>`)}
+ ${view}
+ <div class="sec"><button class="btn" data-a="exPlaces">${I('eye')}Where government money gets posted</button></div>
+ <p class="note" style="margin-top:14px">Dates checked on funders’ own pages, Dec 22 and 23, 2026.</p>`}
+// Calendar marks: opening and closing days. A last-round date is placed in the coming year and drawn dashed.
+function xMarks(list){const t=now(S),r=[];list.forEach(o0=>{const o=xDate(o0);if(o.c==='any'||o.c==='none')return;
+ const last=o.c==='last',mv=d=>{let x=d;while(last&&x<t)x=addMonths(x,12);return x};
+ if(o.start&&o.start!==o.end)r.push({d:mv(o.start),o:o0,k:last?'last':'opn',w:'opens'});
+ if(o.end)r.push({d:mv(o.end),o:o0,k:last?'last':'due',w:o.start?'closes':'due'})});return r.sort((a,b)=>a.d.localeCompare(b.d))}
+function calendar(list){
+ const u=xUI(),t=now(S),first=t.slice(0,8)+'01',ms=Array.from({length:13},(_,i)=>addMonths(first,i)).slice(0,12),marks=xMarks(list);
+ let cur=u.month&&ms.includes(u.month)?u.month:(marks.find(m=>m.d>=t)?.d.slice(0,8)+'01');if(!ms.includes(cur))cur=ms[0];
+ const inM=m=>marks.filter(x=>x.d.slice(0,7)===m.slice(0,7)),mx=Math.max(1,...ms.map(m=>inM(m).length));
+ const st=parse(cur).getDay(),len=diffDays(addMonths(cur,1),cur),here=inM(cur),i=ms.indexOf(cur);
+ const cells=[];for(let k=0;k<st;k++)cells.push('<div class="off"></div>');
+ for(let d=1;d<=len;d++){const ds=cur.slice(0,8)+pad(d),ev=here.filter(x=>x.d===ds);cells.push(`<div class="${ds===t?'td':''}"><span class="n">${d}</span>${ev.map(e=>`<button class="xev ${e.k}" data-a="exOpen" data-id="${e.o.id}" title="${esc(e.o.title)} · ${e.w}">${esc(e.o.title)}</button>`).join('')}</div>`)}
+ while(cells.length%7)cells.push('<div class="off"></div>');
+ return `<div class="months xm" role="group" aria-label="Pick a month">${ms.map(m=>{const n=inM(m).length;return `<button class="${m===cur?'on':''}" data-a="exMonth" data-m="${m}" aria-label="${MONTHS[monthOf(m)-1]} ${yearOf(m)}, ${n} dates"><b>${n||''}</b><span class="c ${n?'':'z'}" style="height:${n?Math.round(8+n/mx*36):2}px"></span>${MON[monthOf(m)-1]}</button>`}).join('')}</div>
+ <div class="row" style="margin:18px 0 10px;flex-wrap:nowrap"><button class="btn sm" data-a="exMonth" data-m="${ms[i-1]||cur}" ${i?'':'disabled'} aria-label="Previous month">${I('left')}</button><h2 class="sp" style="text-align:center">${MONTHS[monthOf(cur)-1]} ${yearOf(cur)}</h2><button class="btn sm" data-a="exMonth" data-m="${ms[i+1]||cur}" ${i<11?'':'disabled'} aria-label="Next month">${I('right')}</button></div>
+ <div class="xcal">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="dn">${d}</div>`).join('')}${cells.join('')}</div>
+ <div class="xkey"><span><i style="background:var(--acc)"></i>Due or closes</span><span><i style="background:var(--accsoft);border:1.5px solid var(--acct)"></i>Opens</span><span><i style="border:1.5px dashed var(--muted)"></i>Last round’s date, new one not posted</span></div>
+ <section class="sec">${hd('list','In '+MONTHS[monthOf(cur)-1],'','c0')}<div class="card list" style="padding:4px 14px">${here.map(e=>`<button class="xrow" data-a="exOpen" data-id="${e.o.id}"><span class="xd ${e.k==='last'?'last':''}"><small>${MON[monthOf(e.d)-1]}</small><b>${parse(e.d).getDate()}</b></span><span class="sp"><b>${esc(e.o.title)}</b><small>${e.k==='last'?'Based on the last round, new date not posted · '+e.w:cap(e.w)}</small></span></button>`).join('')||'<p class="muted">No dates this month.</p>'}</div></section>`}
+
+// ---------- Funders ----------
+function xNextOf(id){const l=EXEC.openings.filter(o=>o.f===id),r={open:0,soon:1,last:2,none:3,past:4};return l.sort((a,b)=>r[xStatus(a).k]-r[xStatus(b).k]||xStatus(a).at.localeCompare(xStatus(b).at))[0]}
+function funders(){
+ const u=xUI(),all=EXEC.funders,list=all.filter(f=>(!u.fTypes.length||u.fTypes.includes(f.type))&&(!u.fFits.length||u.fFits.includes(cap(f.fit)))).sort((a,b)=>XFIT.indexOf(cap(a.fit))-XFIT.indexOf(cap(b.fit)));
+ const mx=Math.max(...XT.map(t=>all.filter(f=>f.type===t).length)),cnt=k=>all.filter(f=>f.fit===k).length;
+ return `<h1>Funders</h1><p class="muted" id="headline">${all.length} funders: ${cnt('strong')} strong fits, ${cnt('possible')} possible, ${cnt('weak')} weak.</p>
+ <section class="card" style="margin-top:14px">${XT.map(t=>{const x=all.filter(f=>f.type===t);return `<button class="xbar ${u.fTypes.includes(t)?'on':''}" data-a="exType" data-t="${t}" aria-pressed="${u.fTypes.includes(t)}"><span>${t}</span><span class="tr">${['strong','possible','weak'].map(k=>{const n=x.filter(f=>f.fit===k).length;return n?`<i class="${k}" style="width:${n/mx*100}%" title="${n} ${k}"></i>`:''}).join('')}</span><b>${x.length}</b></button>`}).join('')}<div class="xkey" style="padding:0 6px">${fitTag('strong')}${fitTag('possible')}${fitTag('weak')}</div></section>
+ ${xFilters(['xfT','xfF'],u.fTypes,u.fFits)}
+ <p class="muted small" style="margin:14px 0 10px">${list.length} shown</p>
+ <div class="grid g3">${list.map(f=>{const o=xNextOf(f.id),k=xStatus(o),x=xDate(o);return `<div class="xcard" data-f="${f.id}"><button class="open" data-a="exFund" data-id="${f.id}">${ib(XTI[f.type][0],XTI[f.type][1])}<span>${esc(f.short)}</span></button><div class="row fitrow" style="gap:2px">${fitTag(f.fit)}${infBtn(f.why)}</div><div class="tip" role="tooltip">${esc(f.why)}</div><div class="meta"><span>${esc(k.k==='open'?k.label:k.k==='soon'?xWhen(o):k.label)}</span><span>${f.winners.length?f.winners.length+' past winner'+(f.winners.length>1?'s':''):'No winners found'}</span></div></div>`}).join('')||'<div class="empty">Nothing matches these filters.</div>'}</div>`}
+
+// One popup for a funder. Openings, funder cards and actions all lead here.
+let xTab='apply',xSel=null;
+function fundModal(id,sel,tab){
+ const f=xF(id);xTab=tab||xTab;xSel=sel||null;
+ const ops=EXEC.openings.filter(o=>o.f===id).sort((a,b)=>(b.id===sel)-(a.id===sel)||xStatus(a).at.localeCompare(xStatus(b).at));
+ const acts=EXEC.actions.filter(a=>a.funders.includes(id));
+ const T={
+  apply:()=>`<ol class="xsteps">${f.steps.map(s=>`<li><div>${esc(s.t)}${s.u?`<br><a href="${esc(s.u)}" target="_blank" rel="noopener noreferrer">${I('right')}<span>Open ${esc(host(s.u))}</span></a>`:''}</div></li>`).join('')}</ol>
+   <p class="small"><b>Contact:</b> ${esc(f.contact)}</p>
+   ${acts.length?`<h3 style="margin-top:16px">In the action log</h3><div class="list">${acts.map(a=>`<button class="li" data-a="exAct" data-id="${a.id}">${ib(XAI[a.type][0],XAI[a.type][1],1)}<span class="sp small clamp">${esc(a.t)}</span></button>`).join('')}</div>`:''}
+   ${f.links.length?`<details class="xg"><summary><span class="sp">More pages</span><span class="tag">${f.links.length}</span>${I('down2')}</summary><div style="padding-bottom:10px;display:grid">${f.links.map(l=>xLink(l.u,l.l)).join('')}</div></details>`:''}`,
+  won:()=>`${f.winners.map(w=>`<div class="xwin"><b>${esc(w.g)}</b><span class="a">${esc(w.a)}</span><small>${[w.p,w.y].filter(Boolean).map(esc).join(' · ')}${w.n?'<br>'+esc(w.n):''}<br>${xLink(w.u,'Source: '+host(w.u))}</small></div>`).join('')||`<div class="empty">${ib('people')}No public winners found.</div>`}${f.wnote?`<p class="note" style="margin-top:12px">${esc(f.wnote)}</p>`:''}`,
+  check:()=>`<h3>What they check</h3><ul class="pl">${f.checks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>${f.asks.length?`<h3 style="margin-top:14px">What the application asks</h3><ul class="pl">${f.asks.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:''}${f.report?`<h3 style="margin-top:14px">Reporting after</h3><p class="small">${esc(f.report)}</p>`:''}<p class="small" style="margin-top:14px"><b>What they fund:</b> ${esc(f.focus)}</p>`};
+ modal(`${mh(esc(f.short))}<div class="row" style="gap:8px"><span class="tag">${esc(f.type)}</span>${fitTag(f.fit)}</div><p class="small" style="margin-top:8px">${esc(f.why)}</p><p class="small"><b>Gives:</b> ${esc(f.gives)}</p>
+ <div class="xdates">${ops.map(o0=>{const o=xDate(o0),k=xStatus(o0);return `<div class="xdate ${o.id===sel?'sel':''}"><div class="sp"><b>${ops.length>1?esc(o.title)+'<br>':''}${esc(xWhen(o0))}</b>${/^(any|none)$/.test(o.c)?'':` <span class="tag ${k.tone}">${esc(k.label)}</span>`}${o.c==='check'?' <span class="tag warn">Check this date</span>':''}${o.edited?' <span class="tag">Date changed by you</span>':''}${o.note?`<br><span class="small muted">${esc(o.note)}</span>`:''}</div><button class="btn sm" data-a="exEdit" data-id="${o.id}">Change date</button></div>`}).join('')}</div>
+ <div class="seg full" role="tablist">${[['apply','How to apply'],['won','Past winners'],['check','Their rules']].map(([k,l])=>`<button role="tab" aria-selected="${k===xTab}" class="${k===xTab?'on':''}" data-a="exTab" data-t="${k}" data-id="${id}">${l}</button>`).join('')}</div>${T[xTab]()}`)}
+function placeModal(n){const p=EXEC.places.find(x=>x.n===n),o0=EXEC.openings.find(o=>o.place===n),o=o0&&xDate(o0);
+ modal(`${mh(esc(p.n))}<span class="tag">${esc(p.k)}</span><p class="small" style="margin-top:10px">${esc(p.what)}</p>${o0?`<div class="xdates"><div class="xdate sel"><div class="sp"><b>${esc(xWhen(o0))}</b> <span class="tag ${xStatus(o0).tone}">${esc(xStatus(o0).label)}</span>${o.edited?' <span class="tag">Date changed by you</span>':''}<br><span class="small muted">${esc(o.note)}</span></div><button class="btn sm" data-a="exEdit" data-id="${o0.id}">Change date</button></div></div>`:''}<h3 style="margin-top:14px">How to watch it</h3><p class="small">${esc(p.how)}</p>${xLink(p.u,'Open '+host(p.u))}<p class="note" style="margin-top:10px">${esc(p.note)}</p>`)}
+function dateModal(id){const o0=xO(id),o=xDate(o0),keep=o.c!=='last';
+ modal(`${mh('Change date',esc(o0.title))}<form data-form="exDate" data-id="${id}"><div class="grid g2"><div><label for="xS">Opens</label><input type="date" id="xS" name="start" value="${keep&&o.start||''}"></div><div><label for="xE">Due or closes</label><input type="date" id="xE" name="end" value="${keep&&o.end||''}"></div></div>${o0.c==='last'?`<p class="note" style="margin-top:10px">${esc(xWhen(o0))}.</p>`:''}<div class="mf">${o.edited?`<button class="btn" type="button" data-a="exUndo" data-id="${id}">Put back the original</button>`:''}<button class="btn pri" type="submit">Save</button></div></form>`)}
+const xBack=id=>{const o=xO(id);render();o.f?fundModal(o.f,id):placeModal(o.place)};
+
+// ---------- Action log ----------
+const tyTag=t=>`<span class="ty">${ib(XAI[t][0],XAI[t][1])}${t}</span>`;
+function actionlog(){
+ const u=xUI(),A=EXEC.actions,list=A.filter(a=>!u.aTypes.length||u.aTypes.includes(a.type)),mx=Math.max(...XA.map(t=>A.filter(a=>a.type===t).length));
+ const G=h=>EXEC.gaps.filter(g=>g.h===h);
+ return `<div class="row"><h1 class="sp">Action log</h1><button class="btn pri" data-a="exPdf">${I('down')}Save as PDF</button></div>
+ <p class="muted" id="headline">${A.length} actions to close ${EXEC.gaps.length} gaps. All are proposed until agreed with ${esc(EXEC.owner)}.</p>
+ <section class="sec">${hd('flag','Our gaps','','warn')}<div class="grid g2">${[['Data tracking','chart','c2'],['Funder requirements','shield','c3']].map(([h,i,c])=>`<button class="act" data-a="exGaps" data-h="${h}">${ib(i,c)}<span class="sp"><b>${h}</b><span>${G(h).length} gaps</span></span>${I('right')}</button>`).join('')}</div></section>
+ <section class="sec">${hd('check','Our actions to fix them','','ok')}
+ <div class="card">${XA.map(t=>{const n=A.filter(a=>a.type===t).length;return `<button class="xbar ${u.aTypes.includes(t)?'on':''}" data-a="exAType" data-t="${t}" aria-pressed="${u.aTypes.includes(t)}"><span>${t}</span><span class="tr"><i class="one" style="width:${n/mx*100}%" title="${n}"></i></span><b>${n}</b></button>`}).join('')}</div>
+ <div class="xf two"><div><label>Type of task</label>${msel('xaT',XA,u.aTypes,'All types')}</div></div>
+ <div class="card list" style="padding:4px 14px;margin-top:14px">${list.map(a=>`<button class="xrow" data-a="exAct" data-id="${a.id}">${ib(XAI[a.type][0],XAI[a.type][1])}<span class="sp"><span class="clamp" style="font-weight:600;line-height:1.35">${esc(a.t)}</span><small>${a.type}${a.when?' · '+esc(a.when):''}</small></span></button>`).join('')}</div></section>
+ <section class="sec">${hd('right','Getting in the door','','c0')}<div class="grid g3">${EXEC.door.map((d,i)=>`<button class="act" data-a="exDoor" data-i="${i}"><span class="sp"><b>${esc(d.t)}</b></span>${I('right')}</button>`).join('')}</div></section>`}
+function actModal(id){const a=EXEC.actions.find(x=>x.id===id),g=a.fixes.map(x=>EXEC.gaps.find(y=>y.id===x)).filter(Boolean);
+ modal(`${mh('Action')}${tyTag(a.type)}<p style="margin-top:12px;font-weight:600">${esc(a.t)}</p>${a.when?`<p class="small"><b>When:</b> ${esc(a.when)}</p>`:''}<p class="small"><b>What it opens:</b> ${esc(a.unlocks)}</p>
+ ${a.funders.length?`<div class="chips" style="margin:10px 0">${a.funders.map(f=>`<button class="chip" data-a="exFund" data-id="${f}">${esc(xF(f).short)}</button>`).join('')}</div>`:''}
+ <h3 style="margin-top:16px">Gaps this closes</h3>${g.map(x=>`<div style="padding:10px 0;border-top:1px solid var(--line)"><b class="small">${esc(x.t)}</b><p class="small muted">${esc(x.why)}</p></div>`).join('')}`)}
+function gapsModal(h){modal(`${mh(esc(h),EXEC.gaps.filter(g=>g.h===h).length+' gaps')}${EXEC.gaps.filter(g=>g.h===h).map(g=>{const a=EXEC.actions.filter(x=>x.fixes.includes(g.id));return `<div style="padding:12px 0;border-top:1px solid var(--line)"><b>${esc(g.t)}</b><p class="small muted">${esc(g.why)}</p>${a.map(x=>`<button class="chip" style="margin:6px 6px 0 0" data-a="exAct" data-id="${x.id}">${I(XAI[x.type][0],'ico')} ${x.type} action</button>`).join('')}</div>`}).join('')}`)}
+function doorModal(i){const d=EXEC.door[i];modal(`${mh(esc(d.t))}<p>${esc(d.what)}</p>${d.a?`<div class="mf"><button class="btn" data-a="exAct" data-id="${d.a}">See the action</button></div>`:''}`)}
+function placesModal(){modal(`${mh('Where government money gets posted',EXEC.places.length+' places to watch')}<div class="list">${EXEC.places.map((p,i)=>`<button class="li" data-a="exPlace" data-i="${i}"><span class="sp"><b class="small">${esc(p.n)}</b><br><span class="small muted">${esc(p.k)}</span></span>${I('right')}</button>`).join('')}</div>`)}
+
+// ---------- Action log as a PDF, written in the browser (no outside library) ----------
+const PDF_W={r:[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],b:[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556]};
+
+const CP={'€':128,'‚':130,'„':132,'…':133,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'™':153};
+const enc=s=>[...String(s)].map(c=>CP[c]||(c.charCodeAt(0)<256?c.charCodeAt(0):63));
+const tw=(s,z,b)=>enc(s).reduce((a,c)=>a+(PDF_W[b?'b':'r'][c-32]||0),0)*z/1000;
+function actionPdf(){
+ const u=xUI(),flt=u.aTypes,A=EXEC.actions.filter(a=>!flt.length||flt.includes(a.type)),gid=new Set(A.flatMap(a=>a.fixes)),G=EXEC.gaps.filter(g=>!flt.length||gid.has(g.id)),Dr=EXEC.door.filter(d=>!flt.length||A.some(a=>a.id===d.a));
+ const L=54,R=558,pages=[];let c,y;const hex=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255).toFixed(3)).join(' ');
+ const page=()=>{c=[];pages.push(c);y=738};
+ const str=s=>'<'+enc(s).map(n=>n.toString(16).padStart(2,'0')).join('')+'>';
+ const text=(s,x,yy,z,b,col='#14161a')=>c.push(`BT ${hex(col)} rg /${b?'B':'R'} ${z} Tf ${x.toFixed(1)} ${yy.toFixed(1)} Td ${str(s)} Tj ET`);
+ const rect=(x,yy,w,h,col)=>c.push(`${hex(col)} rg ${x} ${yy.toFixed(1)} ${w.toFixed(1)} ${h} re f`);
+ const wrap=(s,w,z,b)=>{const o=[];let l='';String(s).split(/\s+/).forEach(k=>{const t=l?l+' '+k:k;if(tw(t,z,b)>w&&l){o.push(l);l=k}else l=t});if(l)o.push(l);return o};
+ const need=h=>{if(y-h<60)page()};
+ const para=(s,x,w,z,b,col,lh=1.35)=>{wrap(s,w,z,b).forEach(l=>{text(l,x,y-z,z,b,col);y-=z*lh})};
+ const BL='#102cae',GR='#5b616d',LT='#eceffb';
+ const line=yy=>c.push(`${hex('#dfe2ea')} RG 0.6 w ${L} ${yy.toFixed(1)} m ${R} ${yy.toFixed(1)} l S`);
+ const part=(k,t,sub)=>{page();text(k,L,y-9,9,1,BL);y-=18;text(t,L,y-22,22,1);y-=32;para(sub,L,R-L,10.5,0,GR);y-=8};
+ const M={'Apply':'Submit an application on a date','Prepare':'Build something before applying','Administrative':'Paperwork, registrations, board and legal setup','Data collection':'Change what TMP records, so the numbers hold up','Reach out':'Contact a person or funder, or get on a list'};
+ // front page
+ page();text('TECHNICALLY ENABLED · THE MISSING PIECE · ACTION LOG',L,y-9,9,1,BL);y-=26;
+ para('Action log',L,R-L,26,1,'#14161a',1.2);y-=2;
+ para(`${mdy(now(S))}. Every action is proposed until it is agreed with ${EXEC.owner}.${flt.length?' Showing only: '+flt.join(', ')+'.':''}`,L,R-L,10.5,0,GR);y-=16;
+ [[G.filter(g=>g.h==='Data tracking').length,'data tracking gaps'],[G.filter(g=>g.h==='Funder requirements').length,'funder requirement gaps'],[A.length,'actions, labelled by type'],[Dr.length,'ways to get in the door']].forEach(([n,l],i)=>{const w=(R-L-30)/4,x=L+i*(w+10);rect(x,y-62,w,62,LT);text(String(n),x+12,y-30,22,1,BL);text(l,x+12,y-49,8,0)});y-=92;
+ text('Actions by type',L,y-13,14,1);y-=26;
+ XA.forEach(t=>{const n=A.filter(a=>a.type===t).length;if(!n)return;line(y);text(t,L,y-15,10,1,BL);text(String(n),L+120,y-15,10,1);text(M[t],L+150,y-15,10,0,'#3b414b');y-=23});line(y);
+ // part 1
+ part('PART 1','Our gaps','What TMP’s records can’t answer yet, and what funders check first.');
+ ['Data tracking','Funder requirements'].forEach(h=>{const g=G.filter(x=>x.h===h);if(!g.length)return;need(60);text(h,L,y-13,13,1,BL);y-=22;g.forEach(x=>{const n=wrap(x.t,R-L,10,1).length*13.5+wrap(x.why,R-L,9.5,0).length*12.8+12;need(n);line(y);y-=5;para(x.t,L,R-L,10,1);para(x.why,L,R-L,9.5,0,GR);y-=6});y-=12});
+ // part 2
+ part('PART 2','Our actions to fix them','Each one names what it opens and the gaps it closes.');
+ XA.forEach(t=>{const l=A.filter(a=>a.type===t);if(!l.length)return;need(80);text(`${t} (${l.length})`,L,y-13,13,1,BL);y-=22;
+  l.forEach(a=>{const m=[a.when&&'When: '+a.when,'Opens: '+a.unlocks,'Closes: '+a.fixes.map(i=>EXEC.gaps.find(g=>g.id===i)).filter(Boolean).map(g=>g.t.replace(/[.:].*$/,'')).join('; ')].filter(Boolean),n=wrap(a.t,R-L-20,10,1).length*13.5+m.reduce((s,q)=>s+wrap(q,R-L-20,9.5,0).length*12.8,0)+14;need(n);line(y);y-=6;c.push(`${hex(BL)} RG 0.9 w ${L} ${(y-10).toFixed(1)} 9 9 re S`);para(a.t,L+20,R-L-20,10,1);m.forEach(q=>para(q,L+20,R-L-20,9.5,0,GR));y-=6});y-=12});
+ // part 3
+ if(Dr.length){part('PART 3','Getting in the door','Ways to strengthen TMP’s position when the front door is closed.');Dr.forEach(d=>{const n=wrap(d.t,R-L,10.5,1).length*14.2+wrap(d.what,R-L,9.5,0).length*12.8+14;need(n);line(y);y-=6;para(d.t,L,R-L,10.5,1);para(d.what,L,R-L,9.5,0,'#3b414b');y-=6})}
+ need(110);y-=14;{const w=R-L-28,b=['How this report was built','Gaps come from the Dec 19, 2026 meeting recap and the Dec 22, 2026 funding research. Each action was written to close a named gap. Saved from the Executive view of The Missing Piece platform, built by Technically Enabled.'],h=20+18+wrap(b[1],w,9.5,0).length*12.8;c.push(`${hex(BL)} RG 1 w ${L} ${(y-h).toFixed(1)} ${R-L} ${h.toFixed(1)} re S`);y-=12;para(b[0],L+14,w,11,1,BL);y-=3;para(b[1],L+14,w,9.5,0)}
+ pages.forEach((p,i)=>{c=p;text('Technically Enabled · The Missing Piece · Action log · '+mdy(now(S)),L,34,8,0,'#5b616d');const s=`${i+1} of ${pages.length}`;text(s,R-tw(s,8,0),34,8,0,'#5b616d')});
+ const ob=[null];const add=s=>ob.push(s)-1;
+ add('<< /Type /Catalog /Pages 2 0 R >>');add('');const fr=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),fb=add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'),inf=add(`<< /Title ${str('The Missing Piece - Action log')} >>`);
+ const kids=pages.map(p=>{const s=p.join('\n'),k=add(`<< /Length ${s.length} >>\nstream\n${s}\nendstream`);return add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /R ${fr} 0 R /B ${fb} 0 R >> >> /Contents ${k} 0 R >>`)});
+ ob[2]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+ let out='%PDF-1.4\n';const at=[];for(let i=1;i<ob.length;i++){at[i]=out.length;out+=`${i} 0 obj\n${ob[i]}\nendobj\n`}
+ const xr=out.length;out+=`xref\n0 ${ob.length}\n0000000000 65535 f \n${at.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size ${ob.length} /Root 1 0 R /Info ${inf} 0 R >>\nstartxref\n${xr}\n%%EOF`;
+ return out}
+async function savePdf(name,s){const b=new Blob([s],{type:'application/pdf'});
+ try{const dl=window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads'),delay(4000).then(()=>null)]):null;if(dl){try{await dl.save({filename:name,data:b});return true}catch(e){return false}}}catch(e){}
+ try{const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){return false}}
+
+Object.assign(H,{
+ exOpen(e){const o=xO(e.dataset.id);o.f?fundModal(o.f,o.id,'apply'):placeModal(o.place)},
+ exFund(e){fundModal(e.dataset.id,null,'apply')},
+ exTab(e){fundModal(e.dataset.id,xSel,e.dataset.t)},
+ exWhy(e){const on=e.getAttribute('aria-expanded')==='true';document.querySelectorAll('.inf[aria-expanded=true]').forEach(x=>x.setAttribute('aria-expanded','false'));e.setAttribute('aria-expanded',String(!on))},
+ exView(e){xUI().view=e.dataset.v;render()},
+ exMonth(e){xUI().month=e.dataset.m;render()},
+ exJump(e){const u=xUI();if(u.view!=='list'){u.view='list';render()}$('#xg-'+e.dataset.k)?.scrollIntoView({behavior:'smooth',block:'start'})},
+ exType(e){const a=xUI().fTypes,t=e.dataset.t,i=a.indexOf(t);i<0?a.push(t):a.splice(i,1);render()},
+ exAType(e){const a=xUI().aTypes,t=e.dataset.t,i=a.indexOf(t);i<0?a.push(t):a.splice(i,1);render()},
+ exEdit(e){dateModal(e.dataset.id)},
+ exUndo(e){delete xEdits()[e.dataset.id];xBack(e.dataset.id);toast('Original date is back')},
+ exAct(e){actModal(e.dataset.id)},exGaps(e){gapsModal(e.dataset.h)},exDoor(e){doorModal(+e.dataset.i)},exPlaces(){placesModal()},exPlace(e){placeModal(EXEC.places[+e.dataset.i].n)},
+ async exPdf(){const ok=await savePdf('The Missing Piece - Action log '+now(S)+'.pdf',actionPdf());toast(ok?'PDF saved':'The PDF wasn’t saved.')}
+});
+F.exDate=(f,fd)=>{const id=f.dataset.id,s=fd.get('start'),e=fd.get('end');if(!s&&!e){toast('Pick at least one date.');return}if(s&&e&&s>e){toast('The opening date is after the closing date.');return}xEdits()[id]={start:s,end:e};xBack(id);toast('Date saved')};
+const XMS={xoT:'types',xoF:'fits',xfT:'fTypes',xfF:'fFits',xaT:'aTypes'};
+document.addEventListener('toggle',ev=>{const d=ev.target;if(d.classList&&d.classList.contains('xg')&&d.dataset.k&&S)xUI()['o_'+d.dataset.k]=d.open},true);
+
+// ---------- Sign-in for everyone (same screen as Technically Enabled's other tools) ----------
+// On the hosted site the first screen is one Google sign-in. The account decides what opens:
+// anyone gets the sample demo; the Executive view's data is read from the database, whose own
+// rules allow only the approved account. The data is never in this page.
+const TE_FB={apiKey:'AIzaSyBCOaAMs8ta2NGFal5DNDop5ivC08gM1P8',authDomain:'technically-enabled.firebaseapp.com',projectId:'technically-enabled',appId:'1:823922325849:web:683418a4a9c13da8eab448'};
+const FBV='https://www.gstatic.com/firebasejs/12.4.0';
+let G={on:isHosted()||location.hash==='#gate',ready:false,user:null,exec:!(isHosted()||location.hash==='#gate'),st:'check',msg:'',mod:null,auth:null,db:null};
+const GOOGLE='<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+// The puzzle: three pieces are in place and the fourth, the missing one, drops in.
+const PUZZLE=(cls='')=>`<svg class="pz ${cls}" viewBox="0 0 120 120" aria-hidden="true"><rect x="4" y="4" width="112" height="112" rx="28" fill="#14532d"/><g stroke="#14532d" stroke-width="2.5" stroke-linejoin="round"><path fill="#fff" d="M22 22h37v13a8 8 0 1 0 0 11v13H46a8 8 0 1 1-11 0H22z"/><path fill="#dbe9df" d="M61 22h37v37H85a8 8 0 1 0-11 0H61V46a8 8 0 1 1 0-11z"/><path fill="#dbe9df" d="M22 61h13a8 8 0 1 0 11 0h13v13a8 8 0 1 1 0 11v13H22z"/><path class="mp" fill="#d4a017" d="M61 61h13a8 8 0 1 1 11 0h13v37H61V85a8 8 0 1 0 0-11z"/></g></svg>`;
+function gateScreen(){
+ const b=G.st==='in'||G.st==='error';
+ const t={check:'Checking your sign-in',in:'Sign in',open:'Opening',error:'Sign in'}[G.st];
+ const m=G.msg||{check:'<i class="gspin"></i>One moment.',in:'Use your Google account to open The Missing Piece.',open:'<i class="gspin"></i>One moment.',error:'Sign-in didn’t finish. Try again.'}[G.st];
+ return `<section class="tegate"><div class="tegate-card"><div class="tegate-brand">${PUZZLE(G.st==='check'||G.st==='open'?'loop':'drop')}<div><b>The Missing Piece</b><small>Youth mentoring · Built by Technically Enabled</small></div></div><h2>${t}</h2><p aria-live="polite">${m}</p>${b?`<button class="tegate-btn" data-a="gIn" id="gIn">${GOOGLE}<span>${G.st==='error'?'Try again':'Continue with Google'}</span></button>`:''}</div></section>`;
+}
+function gateWelcome(){
+ const n=String(G.user.displayName||G.user.email).split(/[\s@]/)[0],c=['#14532d','#d4a017','#2f7d5b','#e0b53a','#7aa98c','#b8860b'];
+ const w=document.createElement('div');w.className='tewel';w.id='tewel';w.setAttribute('role','status');
+ w.innerHTML=`<div class="tewel-card">${PUZZLE('snap')}<h2>Welcome, ${esc(n)}</h2><p>${G.exec?'Your executive view is ready.':'The sample demo is ready.'}</p><div class="tebits" aria-hidden="true">${Array.from({length:18},(_,i)=>{const a=i/18*6.283,r=120+(i%3)*45;return `<i style="background:${c[i%6]};--x:${Math.round(Math.cos(a)*r)}px;--y:${Math.round(Math.sin(a)*r)}px"></i>`}).join('')}</div></div>`;
+ document.body.append(w);const off=()=>w.remove();w.onclick=off;setTimeout(off,1900);
+}
+async function gLoad(){
+ const [{initializeApp},A,D]=await Promise.all([import(FBV+'/firebase-app.js'),import(FBV+'/firebase-auth.js'),import(FBV+'/firebase-firestore-lite.js')]);
+ const app=initializeApp(TE_FB,'te');G.mod={A,D};G.auth=A.getAuth(app);G.db=D.getFirestore(app);
+}
+async function gOpen(u,fresh){
+ G.user=u;G.st='open';G.msg='';render();
+ try{const s=await G.mod.D.getDoc(G.mod.D.doc(G.db,'tmp_exec','funding'));if(s.exists()){EXEC=JSON.parse(s.data().json);G.exec=true}}
+ catch(e){EXEC=null;G.exec=false}
+ G.ready=true;
+ if(!G.exec&&(S.session.user==='x1'||S.session.user==='dev'))S.session.user=null;
+ if(G.exec&&!S.session.user)S.session.user='x1';
+ render();if(fresh)gateWelcome();
+}
+function gStart(){
+ render();
+ const slow=setTimeout(()=>{if(G.st==='check'){G.msg='<i class="gspin"></i>Still checking. Your connection may be slow.';render()}},8000);
+ gLoad().then(()=>G.mod.A.onAuthStateChanged(G.auth,u=>{clearTimeout(slow);if(u&&!G.user)gOpen(u,G.fresh);else if(!u&&!G.busy){G.user=null;G.ready=false;G.exec=false;EXEC=null;G.st='in';G.msg='';render()}}))
+  .catch(()=>{clearTimeout(slow);G.st='error';G.msg='Google sign-in didn’t load. Check your connection and try again.';render()});
+}
+const gActs={
+ gIn(){ // the Google window has to open straight from the tap, or phones block it
+  if(!G.mod){location.reload();return}
+  const p=new G.mod.A.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});G.fresh=true;
+  G.mod.A.signInWithPopup(G.auth,p).catch(e=>{G.fresh=false;const c=e&&e.code||'';G.st='error';G.msg=/popup-blocked/.test(c)?'Your browser blocked the Google window. Allow pop-ups for this site and try again.':/unauthorized-domain/.test(c)?'This address isn’t set up for sign-in yet.':'Sign-in didn’t finish. Try again.';render()});
+ },
+ gOut(){$('#toasts').innerHTML='';S.session.user=null;S.ui.dev.open=false;closeModal();EXEC=null;G.user=null;G.ready=false;G.exec=false;G.fresh=false;G.st='in';G.msg='';G.mod.A.signOut(G.auth).catch(()=>{});render()}
+};
 // ---------- Developer panel (TE-DEV-001 v1.1). Only the developer account ever gets this. ----------
 const DTABS=[['time','Time'],['roles','Roles'],['data','Data'],['features','Features'],['look','Look'],['system','System'],['checks','Checks']];
 function setPreview(d,why){S.clock.preview=d===realToday()?null:d;audit(S,(why||'Preview date set')+' → '+fmt(d));render()}
@@ -1000,7 +1353,7 @@ const DP={
   <p class="note" style="margin-top:10px">Keys: [ and ] move a day · Shift+[ and ] move a month · T returns to today · \` opens or closes this panel. The device clock is never changed.</p>`},
  roles(){
   const cur=actorId(S),r=roleOf(S);
-  const groups=[['mentee','Mentee'],['mentor','Mentor'],['family','Family'],['partner','Partner'],['staff','Staff']];
+  const groups=[['mentee','Mentee'],['mentor','Mentor'],['family','Family'],['partner','Partner'],['staff','Staff'],...(EXEC?[['executive','Executive']]:[])];
   return `<p class="muted small">Switch who you see the app as. The preview date and sample work stay the same.</p>${groups.map(([k,l])=>{const ps=S.data.people.filter(p=>p.role===k);return `<div class="trow"><div class="t"><b>${l}</b><span>${ps.length} sample account${ps.length>1?'s':''}</span></div><select style="width:auto;max-width:52%" data-k="${k}" id="as-${k}" aria-label="${l} account">${ps.map(p=>`<option value="${p.id}" ${p.id===cur?'selected':''}>${esc(p.display)}</option>`).join('')}</select><button class="btn sm ${r===k?'pri':''}" data-a="viewAs" data-k="${k}" id="viewAs-${k}">${r===k?'Viewing':'View'}</button></div>`}).join('')}
   <h3>Ordinary accounts</h3><p class="small muted">Signing in as any account other than the developer shows no developer panel, banner, preview date or shortcuts.</p><button class="btn" data-a="signout">${I('out')}Sign out to test an ordinary account</button>`},
  data(){
@@ -1013,7 +1366,7 @@ const DP={
   <h3>Saving</h3>${tog('sys-autosave',S.sys.autosave,'Keep work in this browser','Saves the demo state on this device only','sys')}`},
  features(){
   const f=S.flags;return `<p class="muted small">Turn parts of the app on or off to see how each role is affected. Changes are logged.</p>
-  <div class="trow"><div class="t"><b>Help requests go to</b><span>The first question for Randy</span></div>${segd('flagv','helpRoute',f.helpRoute,[['any','Any mentor'],['staff','Staff match']])}</div>
+  <div class="trow"><div class="t"><b>Help requests go to</b><span>The first question to settle</span></div>${segd('flagv','helpRoute',f.helpRoute,[['any','Any mentor'],['staff','Staff match']])}</div>
   ${tog('flag-messaging',f.messaging,'Messaging','Youth, mentors and peers')}${tog('flag-peers',f.peers,'Peer connections','Youth connect with youth')}${tog('flag-safety',f.safety,'Block and report','In every youth conversation')}${tog('flag-saving',f.saving,'Saving resources','Bookmark jobs, guides and more')}${tog('flag-familyReq',f.familyReq,'Family requests','Rides, supplies, tutoring')}${tog('flag-attendanceEdit',f.attendanceEdit,'Partner attendance editing','Roster controls')}${tog('flag-exportTotals',f.exportTotals,'Totals export','Staff dashboard')}${tog('flag-themeEditor',f.themeEditor,'Theme editor','Staff preview of future months')}${tog('flag-artwork',f.artwork,'Monthly artwork','Hero pictures')}
   <div class="row" style="margin-top:12px"><button class="btn" data-a="flagsReset">Reset features</button></div>`},
  look(){const l=S.look;return `<div class="trow"><div class="t"><b>Theme</b><span>Light, dark or follow the device</span></div>${segd('lookv','theme',l.theme,[['system','Device'],['light','Light'],['dark','Dark']])}</div>
@@ -1086,7 +1439,7 @@ const DH={
   render();toast('Scenario ready')},
  async expJson(){const ok=await saveFile('tmp-demo-state-'+now(S)+'.json',JSON.stringify(S.data,null,1));toast(ok?'Export started':'Download blocked here. Use Copy JSON.')},
  copyJson(){copyText(JSON.stringify(S.data))},
- impJson(){try{const v=JSON.parse($('#impJson').value);if(!v||v.v!==1||!Array.isArray(v.people))throw 0;S.data=v;audit(S,'Data imported');render();toast('Imported')}catch(e){toast('That isn’t a demo export.')}},
+ impJson(){try{const v=JSON.parse($('#impJson').value);if(!v||v.v!==1||!Array.isArray(v.people))throw 0;S.data=v;if(!person(v,'x1'))v.people.splice(-1,0,{...XPERSON});audit(S,'Data imported');render();toast('Imported')}catch(e){toast('That isn’t a demo export.')}},
  flag(e){S.flags[e.dataset.k]=e.checked;audit(S,'Feature '+e.dataset.k+(e.checked?' on':' off'));render()},
  flagv(e){S.flags[e.dataset.k]=e.dataset.v;audit(S,'Help route: '+e.dataset.v);render()},
  flagsReset(){S.flags={...DEFAULT_FLAGS};audit(S,'Features reset');render()},
@@ -1104,13 +1457,14 @@ document.addEventListener('change',ev=>{const e=ev.target;if(e.id==='datePick'&&
 // ---------- Start ----------
 function start(d){
  S=(d&&d.data&&d.data.v===1)?d:(loadSaved()||freshState());
+ if(!person(S.data,'x1'))S.data.people.splice(-1,0,{...XPERSON});
  const f=freshState();S.flags={...DEFAULT_FLAGS,...S.flags};S.look={...DEFAULT_LOOK,...S.look};S.sys={...DEFAULT_SYS,...S.sys};S.ui={...f.ui,...S.ui,dev:{...f.ui.dev,...(S.ui||{}).dev}};S.clock=S.clock||{preview:null};
- if(isHosted()&&S.session.user==='dev'){S.session.user=null;S.ui.dev.open=false;render();devCheck().then(ok=>{if(ok){S.session.user='dev';render()}}).catch(()=>{});return}
+ if(G.on){gStart();return}
  render();
 }
 try{window.claude&&window.claude.hot&&window.claude.hot.ready?window.claude.hot.ready(start):start(window.claude&&window.claude.hot&&window.claude.hot.data||{})}catch(e){start({})}
 // Read-only hook for the automated test run.
-window.__tmpTest={stats:()=>clone(stats(S)),now:()=>now(S),role:()=>roleOf(S),isDev:()=>isDev(S),build:BUILD};
+window.__tmpTest={stats:()=>clone(stats(S)),now:()=>now(S),role:()=>roleOf(S),isDev:()=>isDev(S),build:BUILD,pdf:()=>actionPdf(),openings:()=>!EXEC?[]:EXEC.openings.map(o=>({id:o.id,...xStatus(o),when:xWhen(o)}))};
 
 })();
 </script>
