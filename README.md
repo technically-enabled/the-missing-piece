@@ -17,7 +17,7 @@ This repo is public. Never add real participants' names, contacts, messages, for
 
 ## Setup steps (once)
 
-1. Repo Settings → Pages → Deploy from a branch → `main`, folder `/ (root)`.
+1. Repo Settings → Pages → Deploy from a branch → `main`, folder `/ (root)`. As of Dec 23, 2026 it is still set to the `paused` branch, which holds a copy of `index.html` from `main`; update both, or switch the setting to `main`.
 2. Custom domain `tmp.thebiggercanvas.com`, then tick Enforce HTTPS once it is offered.
 3. DNS for thebiggercanvas.com: a `CNAME` record, host `tmp`, value `mallythearchitect.github.io`.
 4. Firebase console → `technically-enabled` → Authentication → Settings → Authorized domains → add `tmp.thebiggercanvas.com`.
